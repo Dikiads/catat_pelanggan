@@ -7,19 +7,18 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; }
-  </style>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen pb-20 md:pb-8">
 
-  <!-- HALAMAN AUTH (LOGIN / REGISTER) -->
+  <!-- AUTH SCREEN -->
   <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-red-700 via-red-600 to-rose-700">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 md:p-8">
       <div class="flex items-center gap-3 mb-6">
         <div class="w-11 h-11 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold text-lg shadow">KM</div>
         <div>
-          <h1 class="font-extrabold text-lg text-slate-900 leading-tight">Koperasi Merah Putih</h1>
+          <h1 class="font-extrabold text-lg text-slate-900">Koperasi Merah Putih</h1>
           <p class="text-xs text-slate-500">Sistem Penjualan NIK, Kuota & AI</p>
         </div>
       </div>
@@ -29,45 +28,24 @@
         <button onclick="switchAuth('register')" id="tabRegBtn" class="w-1/2 py-2 text-xs font-bold rounded-lg text-slate-500">Daftar KDKMP</button>
       </div>
 
-      <!-- Form Login -->
       <form id="formLogin" onsubmit="handleLogin(event)" class="space-y-3">
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Email</label>
-          <input type="email" id="loginEmail" required class="w-full mt-1 border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:border-red-500" placeholder="email@koperasi.id" />
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Password</label>
-          <input type="password" id="loginPass" required class="w-full mt-1 border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:border-red-500" placeholder="••••••••" />
-        </div>
-        <button type="submit" id="btnLogin" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl text-sm shadow-md shadow-red-200 transition">Masuk ke Aplikasi</button>
+        <input type="email" id="loginEmail" required placeholder="Email" class="w-full border border-slate-200 rounded-xl p-3 text-sm" />
+        <input type="password" id="loginPass" required placeholder="Password" class="w-full border border-slate-200 rounded-xl p-3 text-sm" />
+        <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl text-sm shadow-md">Masuk</button>
       </form>
 
-      <!-- Form Register -->
       <form id="formRegister" onsubmit="handleRegister(event)" class="space-y-3 hidden">
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Nama KDKMP</label>
-          <input type="text" id="regKdkmp" required class="w-full mt-1 border border-slate-200 rounded-xl p-2.5 text-sm" placeholder="KDKMP Desa Sukamaju" />
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Nama Manajer / Petugas</label>
-          <input type="text" id="regManajer" required class="w-full mt-1 border border-slate-200 rounded-xl p-2.5 text-sm" placeholder="Budi Santoso" />
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Email</label>
-          <input type="email" id="regEmail" required class="w-full mt-1 border border-slate-200 rounded-xl p-2.5 text-sm" placeholder="manajer@kdkmp.id" />
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Password (min. 6 karakter)</label>
-          <input type="password" id="regPass" required minlength="6" class="w-full mt-1 border border-slate-200 rounded-xl p-2.5 text-sm" />
-        </div>
-        <button type="submit" id="btnReg" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl text-sm shadow-md shadow-red-200">Daftar Akun Baru</button>
+        <input type="text" id="regKdkmp" required placeholder="Nama KDKMP" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm" />
+        <input type="text" id="regManajer" required placeholder="Nama Manajer / Petugas" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm" />
+        <input type="email" id="regEmail" required placeholder="Email" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm" />
+        <input type="password" id="regPass" required minlength="6" placeholder="Password (min. 6 karakter)" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm" />
+        <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl text-sm shadow-md">Daftar Akun Baru</button>
       </form>
     </div>
   </div>
 
-  <!-- HALAMAN UTAMA APLIKASI -->
+  <!-- APP SCREEN -->
   <div id="appScreen" class="hidden">
-    <!-- Top Header Merah Putih -->
     <header class="bg-red-600 text-white sticky top-0 z-30 shadow-md">
       <div class="max-w-5xl mx-auto px-4 py-3 flex justify-between items-center">
         <div>
@@ -83,13 +61,12 @@
         </div>
       </div>
 
-      <!-- Desktop Tabs -->
       <div class="hidden md:flex max-w-5xl mx-auto px-4 gap-1 pb-2">
         <button onclick="bukaTab('kasir')" class="nav-btn px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-red-600" data-tab="kasir">Kasir & AI</button>
-        <button onclick="bukaTab('stok')" class="nav-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-red-100 hover:bg-white/10" data-tab="stok">Stok</button>
-        <button onclick="bukaTab('kuota')" class="nav-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-red-100 hover:bg-white/10" data-tab="kuota">Aturan Kuota</button>
-        <button onclick="bukaTab('pelanggan')" class="nav-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-red-100 hover:bg-white/10" data-tab="pelanggan">Pelanggan</button>
-        <button onclick="bukaTab('laporan')" class="nav-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-red-100 hover:bg-white/10" data-tab="laporan">Laporan</button>
+        <button onclick="bukaTab('stok')" class="nav-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-red-100" data-tab="stok">Stok</button>
+        <button onclick="bukaTab('kuota')" class="nav-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-red-100" data-tab="kuota">Aturan Kuota</button>
+        <button onclick="bukaTab('pelanggan')" class="nav-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-red-100" data-tab="pelanggan">Pelanggan</button>
+        <button onclick="bukaTab('laporan')" class="nav-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-red-100" data-tab="laporan">Laporan</button>
       </div>
     </header>
 
@@ -98,8 +75,7 @@
       <div id="tab-kasir" class="tab-panel grid md:grid-cols-2 gap-4">
         <div class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-red-100">
           <h2 class="font-bold text-sm text-red-600 mb-1">1. Scan 2 Foto Dokumen (AI)</h2>
-          <p class="text-xs text-slate-500 mb-3">Ambil foto KTP & KK langsung dari kamera HP untuk isi NIK, No. KK, dan cek jatah otomatis.</p>
-
+          <p class="text-xs text-slate-500 mb-3">Ambil foto KTP & KK langsung dari kamera HP.</p>
           <div class="grid grid-cols-2 gap-2 mb-3">
             <label class="border-2 border-dashed border-slate-200 rounded-xl p-3 text-center cursor-pointer hover:border-red-400 bg-slate-50">
               <span class="block text-xs font-bold text-slate-700">Foto KTP</span>
@@ -112,82 +88,47 @@
               <input type="file" id="fotoKkInput" accept="image/*" capture="environment" class="hidden" onchange="updateFileLabel('fotoKkInput','lblKk')" />
             </label>
           </div>
-
           <input type="text" id="catatanAI" placeholder="Catatan: misal beli gas 1 atau beras 2 pak" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm mb-3" />
-          <button onclick="prosesAI()" id="btnAI" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl text-sm shadow-sm">
-            Scan KTP & KK dengan AI
-          </button>
-          <p id="statusAI" class="text-xs mt-2 text-slate-500"></p>
+          <button onclick="prosesAI()" id="btnAI" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl text-sm">Scan KTP & KK dengan AI</button>
         </div>
 
         <div class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-slate-100">
-          <h2 class="font-bold text-sm text-slate-800 mb-3">2. Konfirmasi Transaksi & Cek Jatah</h2>
+          <h2 class="font-bold text-sm text-slate-800 mb-3">2. Konfirmasi Transaksi</h2>
           <form onsubmit="kirimTransaksi(event)" class="space-y-2.5">
             <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="text-[11px] font-bold text-slate-600">NIK (16 Digit) *</label>
-                <input type="text" id="nik" required maxlength="16" oninput="cekPelangganLama()" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm" />
-              </div>
-              <div>
-                <label class="text-[11px] font-bold text-slate-600">No. KK (16 Digit)</label>
-                <input type="text" id="no_kk" maxlength="16" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm" />
-              </div>
+              <input type="text" id="nik" required maxlength="16" oninput="cekPelangganLama()" placeholder="NIK (16 Digit) *" class="border border-slate-200 rounded-xl p-2.5 text-sm" />
+              <input type="text" id="no_kk" maxlength="16" placeholder="No. KK (16 Digit)" class="border border-slate-200 rounded-xl p-2.5 text-sm" />
             </div>
             <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="text-[11px] font-bold text-slate-600">Nama Pelanggan *</label>
-                <input type="text" id="nama" required class="w-full border border-slate-200 rounded-xl p-2.5 text-sm" />
-              </div>
-              <div>
-                <label class="text-[11px] font-bold text-slate-600">Kategori Pembeli</label>
-                <select id="kategori" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm bg-white">
-                  <option value="Rumah Tangga">Rumah Tangga</option>
-                  <option value="Usaha Mikro">Usaha Mikro</option>
-                </select>
-              </div>
+              <input type="text" id="nama" required placeholder="Nama Pelanggan *" class="border border-slate-200 rounded-xl p-2.5 text-sm" />
+              <select id="kategori" class="border border-slate-200 rounded-xl p-2.5 text-sm bg-white">
+                <option value="Rumah Tangga">Rumah Tangga</option>
+                <option value="Usaha Mikro">Usaha Mikro</option>
+              </select>
             </div>
             <input type="text" id="alamat" placeholder="Alamat singkat" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm" />
-
             <div class="grid grid-cols-3 gap-2">
-              <div class="col-span-2">
-                <label class="text-[11px] font-bold text-slate-600">Barang *</label>
-                <select id="kode_barang" required class="w-full border border-slate-200 rounded-xl p-2.5 text-sm bg-white"></select>
-              </div>
-              <div>
-                <label class="text-[11px] font-bold text-slate-600">Qty *</label>
-                <input type="number" id="qty" value="1" min="1" required class="w-full border border-slate-200 rounded-xl p-2.5 text-sm" />
-              </div>
+              <select id="kode_barang" required class="col-span-2 border border-slate-200 rounded-xl p-2.5 text-sm bg-white"></select>
+              <input type="number" id="qty" value="1" min="1" required class="border border-slate-200 rounded-xl p-2.5 text-sm" />
             </div>
-
-            <button type="button" onclick="cekJatahSekarang()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded-xl text-xs">
-              Cek Jatah / Kuota Pembelian
-            </button>
+            <button type="button" onclick="cekJatahSekarang()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded-xl text-xs">Cek Jatah / Kuota</button>
             <div id="boxKuota" class="hidden text-xs p-2.5 rounded-xl font-medium"></div>
-
-            <input type="hidden" id="fotoKtpUrl" />
-            <input type="hidden" id="fotoKkUrl" />
-
-            <button type="submit" id="btnSimpan" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm shadow-sm">
-              Simpan Transaksi & Potong Stok
-            </button>
+            <input type="hidden" id="fotoKtpUrl" /><input type="hidden" id="fotoKkUrl" />
+            <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm">Simpan Transaksi</button>
           </form>
         </div>
       </div>
 
-      <!-- TAB STOK -->
+      <!-- TAB STOK (CRUD LENGKAP) -->
       <div id="tab-stok" class="tab-panel hidden bg-white p-4 rounded-2xl shadow-sm">
-        <h2 class="font-bold text-sm mb-3">Stok Tersedia</h2>
-        <form id="formTambahBarang" onsubmit="simpanBarang(event)" class="hidden grid grid-cols-2 md:grid-cols-5 gap-2 mb-4 bg-red-50/60 p-3 rounded-xl">
-          <input type="text" id="bKode" placeholder="Kode (BRG-04)" required class="border rounded-lg p-2 text-xs" />
-          <input type="text" id="bNama" placeholder="Nama Barang" required class="border rounded-lg p-2 text-xs" />
-          <input type="number" id="bHarga" placeholder="Harga" required class="border rounded-lg p-2 text-xs" />
-          <input type="number" id="bStok" placeholder="Stok +" required class="border rounded-lg p-2 text-xs" />
-          <button type="submit" class="bg-red-600 text-white rounded-lg p-2 text-xs font-bold col-span-2 md:col-span-1">+ Simpan</button>
-        </form>
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="font-bold text-sm">Stok Barang</h2>
+          <button id="btnTambahStok" onclick="modalTambahStok()" class="hidden bg-red-600 text-white text-xs font-bold px-3 py-2 rounded-xl">+ Tambah Barang</button>
+        </div>
         <div id="listStok" class="grid sm:grid-cols-2 gap-2.5"></div>
       </div>
 
-      <!-- TAB ATURAN KUOTA -->
+      <!-- TAB KUOTA -->
       <div id="tab-kuota" class="tab-panel hidden bg-white p-4 rounded-2xl shadow-sm">
         <h2 class="font-bold text-sm mb-3">Aturan Jatah Pembelian</h2>
         <form id="formTambahKuota" onsubmit="simpanKuota(event)" class="hidden grid grid-cols-2 md:grid-cols-5 gap-2 mb-4 bg-red-50/60 p-3 rounded-xl">
@@ -195,15 +136,18 @@
           <select id="kDasar" class="border rounded-lg p-2 text-xs bg-white"><option value="NIK">Per NIK</option><option value="NO_KK">Per No. KK</option></select>
           <select id="kKat" class="border rounded-lg p-2 text-xs bg-white"><option value="Rumah Tangga">Rumah Tangga</option><option value="Usaha Mikro">Usaha Mikro</option><option value="Semua">Semua</option></select>
           <input type="number" id="kMaks" placeholder="Maks Qty" required class="border rounded-lg p-2 text-xs" />
-          <input type="number" id="kHari" placeholder="Hari (7 / 30)" required class="border rounded-lg p-2 text-xs" />
-          <button type="submit" class="bg-red-600 text-white rounded-lg p-2 text-xs font-bold col-span-2 md:col-span-5">+ Tambah Aturan Kuota</button>
+          <input type="number" id="kHari" placeholder="Hari (7/30)" required class="border rounded-lg p-2 text-xs" />
+          <button type="submit" class="bg-red-600 text-white rounded-lg p-2 text-xs font-bold col-span-2 md:col-span-5">+ Tambah Aturan</button>
         </form>
         <div id="listKuota" class="space-y-2"></div>
       </div>
 
-      <!-- TAB PELANGGAN -->
+      <!-- TAB PELANGGAN (CRUD LENGKAP) -->
       <div id="tab-pelanggan" class="tab-panel hidden bg-white p-4 rounded-2xl shadow-sm">
-        <input type="text" id="cariPelanggan" oninput="renderPelanggan()" placeholder="Cari NIK / No. KK / Nama..." class="w-full border border-slate-200 rounded-xl p-2.5 text-sm mb-3" />
+        <div class="flex flex-wrap gap-2 justify-between items-center mb-3">
+          <input type="text" id="cariPelanggan" oninput="renderPelanggan()" placeholder="Cari NIK / No. KK / Nama..." class="flex-1 min-w-[200px] border border-slate-200 rounded-xl p-2.5 text-sm" />
+          <button onclick="modalPelanggan()" class="bg-red-600 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl">+ Pelanggan Manual</button>
+        </div>
         <div id="listPelanggan" class="space-y-2"></div>
       </div>
 
@@ -211,13 +155,12 @@
       <div id="tab-laporan" class="tab-panel hidden bg-white p-4 rounded-2xl shadow-sm">
         <div class="flex justify-between items-center mb-3">
           <h2 class="font-bold text-sm">Riwayat Transaksi</h2>
-          <a id="linkSheet" href="#" target="_blank" class="text-xs font-bold text-red-600 underline">Buka Laporan Sheets</a>
+          <a id="linkSheet" href="#" target="_blank" class="text-xs font-bold text-red-600 underline">Buka Google Sheets</a>
         </div>
         <div id="listLaporan" class="space-y-2"></div>
       </div>
     </main>
 
-    <!-- Mobile Bottom Navigation -->
     <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex justify-around py-2 z-30">
       <button onclick="bukaTab('kasir')" class="mob-btn text-red-600 text-[11px] font-bold" data-tab="kasir">Kasir</button>
       <button onclick="bukaTab('stok')" class="mob-btn text-slate-500 text-[11px] font-semibold" data-tab="stok">Stok</button>
@@ -228,20 +171,21 @@
   </div>
 
   <script>
-    // TEMPEL URL WEB APP APPS SCRIPT DI SINI JIKA DEPLOY KE VERCEL / GITHUB
-    const GAS_API_URL = 'PASTE_URL_WEB_APP_APPS_SCRIPT_DISINI';
-    let APP_DATA = { stok: [], pelanggan: [], aturanKuota: [], transaksiTerbaru: [] };
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzZ6peo-a7WpDH85FimzP6SGjXAwk_tZY8-AoOSGYeU7EQTa0Ze493ZC0Bn0dMnaueT/exec';
+    let APP_DATA = { stok: [], pelanggan: [], aturanKuota: [], transaksiTerbaru: [], user: {} };
+
+    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2500, timerProgressBar: true });
 
     function callAPI(action, payload = {}) {
       const token = localStorage.getItem('kdkmp_token') || '';
-      // Otomatis pakai google.script.run jika dibuka di Apps Script
       if (typeof google !== 'undefined' && google.script && google.script.run) {
         return new Promise((resolve, reject) => {
           const fnMap = {
-            login: 'loginUser', register: 'registerUser', logout: 'logoutUser',
-            getInitialData: 'getInitialData', prosesAI: 'prosesFotoDenganAI',
-            cekKuota: 'cekKuotaPembelian', simpanTransaksi: 'simpanTransaksi',
-            tambahBarang: 'tambahBarangBaru', simpanAturanKuota: 'simpanAturanKuota'
+            login: 'loginUser', register: 'registerUser', logout: 'logoutUser', getInitialData: 'getInitialData',
+            prosesAI: 'prosesFotoDenganAI', cekKuota: 'cekKuotaPembelian', simpanTransaksi: 'simpanTransaksi',
+            tambahBarang: 'tambahBarangBaru', editBarang: 'editBarang', hapusBarang: 'hapusBarang',
+            simpanPelanggan: 'simpanPelangganManual', hapusPelanggan: 'hapusPelanggan', simpanAturanKuota: 'simpanAturanKuota'
           };
           const runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(e => reject(new Error(e.message)));
           if (action === 'login' || action === 'register') runner[fnMap[action]](payload);
@@ -249,17 +193,10 @@
           else runner[fnMap[action]](token, payload);
         });
       }
-      // Mode Vercel / GitHub Pages (fetch ke doPost Apps Script)
       return fetch(GAS_API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action, token, payload })
-      })
-      .then(r => r.json())
-      .then(res => {
-        if (!res.ok) throw new Error(res.error || 'Terjadi kesalahan server.');
-        return res.data;
-      });
+      }).then(r => r.json()).then(res => { if (!res.ok) throw new Error(res.error); return res.data; });
     }
 
     function switchAuth(mode) {
@@ -271,113 +208,189 @@
 
     async function handleLogin(e) {
       e.preventDefault();
+      Swal.fire({ title: 'Memverifikasi...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
-        const res = await callAPI('login', {
-          email: document.getElementById('loginEmail').value,
-          password: document.getElementById('loginPass').value
-        });
+        const res = await callAPI('login', { email: loginEmail.value, password: loginPass.value });
         localStorage.setItem('kdkmp_token', res.token);
+        Swal.close();
         muatApp();
-      } catch (err) { alert(err.message); }
+      } catch (err) { Swal.fire('Gagal Masuk', err.message, 'error'); }
     }
 
     async function handleRegister(e) {
       e.preventDefault();
+      Swal.fire({ title: 'Mendaftarkan...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
         const res = await callAPI('register', {
-          nama_kdkmp: document.getElementById('regKdkmp').value,
-          nama_manajer: document.getElementById('regManajer').value,
-          email: document.getElementById('regEmail').value,
-          password: document.getElementById('regPass').value
+          nama_kdkmp: regKdkmp.value, nama_manajer: regManajer.value, email: regEmail.value, password: regPass.value
         });
-        alert(res.msg);
+        Swal.fire('Berhasil', res.msg, 'success');
         switchAuth('login');
-      } catch (err) { alert(err.message); }
+      } catch (err) { Swal.fire('Gagal Daftar', err.message, 'error'); }
     }
 
     async function handleLogout() {
       await callAPI('logout').catch(() => {});
       localStorage.removeItem('kdkmp_token');
+      localStorage.removeItem('kdkmp_cache');
       location.reload();
     }
 
     async function muatApp() {
       if (!localStorage.getItem('kdkmp_token')) return;
+      // Render cache lokal instan sambil sinkron data terbaru di background
+      const cached = localStorage.getItem('kdkmp_cache');
+      if (cached) { try { terapkanData(JSON.parse(cached)); } catch {} }
+
       try {
         const res = await callAPI('getInitialData');
-        APP_DATA = res;
-        document.getElementById('authScreen').classList.add('hidden');
-        document.getElementById('appScreen').classList.remove('hidden');
-        document.getElementById('hdrKdkmp').innerText = res.user.namaKdkmp;
-        document.getElementById('hdrUser').innerText = `${res.user.namaManajer} • Role: ${res.user.role}`;
-        document.getElementById('badgeOmzet').innerText = `Hari ini: Rp${res.ringkasan.omzetHariIni.toLocaleString('id-ID')}`;
-        document.getElementById('linkSheet').href = res.sheetUrl;
-
-        // Autorisasi UI khusus Manajer
-        const isManajer = res.user.role === 'Manajer';
-        document.getElementById('formTambahBarang').classList.toggle('hidden', !isManajer);
-        document.getElementById('formTambahKuota').classList.toggle('hidden', !isManajer);
-
-        renderSemua();
+        localStorage.setItem('kdkmp_cache', JSON.stringify(res));
+        terapkanData(res);
       } catch (err) {
-        if (err.message.includes('AUTH_REQUIRED')) {
-          localStorage.removeItem('kdkmp_token');
-        } else alert(err.message);
+        if (err.message.includes('AUTH_REQUIRED')) { localStorage.removeItem('kdkmp_token'); location.reload(); }
+        else Toast.fire({ icon: 'error', title: err.message });
       }
     }
 
-    function renderSemua() {
-      const opts = APP_DATA.stok.map(b => `<option value="${b.kode}">${b.nama} — Rp${b.harga.toLocaleString('id-ID')} (${b.stok})</option>`).join('');
-      document.getElementById('kode_barang').innerHTML = opts;
-      document.getElementById('kKode').innerHTML = opts;
+    function terapkanData(res) {
+      APP_DATA = res;
+      authScreen.classList.add('hidden');
+      appScreen.classList.remove('hidden');
+      hdrKdkmp.innerText = res.user.namaKdkmp;
+      hdrUser.innerText = `${res.user.namaManajer} • ${res.user.role}`;
+      badgeOmzet.innerText = `Hari ini: Rp${res.ringkasan.omzetHariIni.toLocaleString('id-ID')}`;
+      linkSheet.href = res.sheetUrl;
 
-      document.getElementById('listStok').innerHTML = APP_DATA.stok.map(b => `
+      const isManajer = res.user.role === 'Manajer';
+      btnTambahStok.classList.toggle('hidden', !isManajer);
+      formTambahKuota.classList.toggle('hidden', !isManajer);
+      renderSemua();
+    }
+
+    function renderSemua() {
+      const isManajer = APP_DATA.user.role === 'Manajer';
+      const opts = APP_DATA.stok.map(b => `<option value="${esc(b.kode)}">${esc(b.nama)} — Rp${b.harga.toLocaleString('id-ID')} (${b.stok})</option>`).join('');
+      kode_barang.innerHTML = opts; kKode.innerHTML = opts;
+
+      listStok.innerHTML = APP_DATA.stok.map(b => `
         <div class="border border-slate-100 rounded-xl p-3 flex justify-between items-center bg-slate-50/50">
-          <div><p class="font-bold text-sm">${b.nama}</p><p class="text-xs text-slate-500">${b.kode} • Rp${b.harga.toLocaleString('id-ID')}</p></div>
-          <span class="px-3 py-1 rounded-lg text-xs font-extrabold ${b.stok <= 5 ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">${b.stok} ${b.satuan}</span>
+          <div>
+            <p class="font-bold text-sm">${esc(b.nama)}</p>
+            <p class="text-xs text-slate-500">${esc(b.kode)} • Rp${b.harga.toLocaleString('id-ID')} • <span class="font-bold ${b.stok <= 5 ? 'text-red-600' : 'text-emerald-600'}">${b.stok} ${esc(b.satuan)}</span></p>
+          </div>
+          ${isManajer ? `
+          <div class="flex gap-1.5">
+            <button onclick='modalEditStok(${JSON.stringify(b)})' class="px-2.5 py-1.5 bg-slate-200 rounded-lg text-[11px] font-bold">Edit</button>
+            <button onclick="konfirmasiHapusStok('${esc(b.kode)}','${esc(b.nama)}')" class="px-2.5 py-1.5 bg-red-100 text-red-700 rounded-lg text-[11px] font-bold">Hapus</button>
+          </div>` : ''}
         </div>`).join('');
 
-      document.getElementById('listKuota').innerHTML = APP_DATA.aturanKuota.map(k => `
+      listKuota.innerHTML = APP_DATA.aturanKuota.map(k => `
         <div class="border border-slate-100 rounded-xl p-3 text-xs flex justify-between items-center">
-          <div><p class="font-bold text-slate-800">${k.kode} • ${k.kategori}</p><p class="text-slate-500">${k.ket || `Maks ${k.maks} per ${k.hari} hari (${k.dasar})`}</p></div>
-          <span class="bg-red-50 text-red-600 font-bold px-2.5 py-1 rounded-lg">${k.dasar}</span>
+          <div><p class="font-bold">${esc(k.kode)} • ${esc(k.kategori)}</p><p class="text-slate-500">${esc(k.ket || `Maks ${k.maks} per ${k.hari} hari`)}</p></div>
+          <span class="bg-red-50 text-red-600 font-bold px-2.5 py-1 rounded-lg">${esc(k.dasar)}</span>
         </div>`).join('');
 
       renderPelanggan();
-      document.getElementById('listLaporan').innerHTML = APP_DATA.transaksiTerbaru.map(t => `
+      listLaporan.innerHTML = APP_DATA.transaksiTerbaru.map(t => `
         <div class="border border-slate-100 rounded-xl p-3 text-xs flex justify-between items-center">
-          <div>
-            <p class="font-bold text-slate-800">${t.nama} <span class="font-normal text-slate-400">(${t.nik})</span></p>
-            <p class="text-slate-500">${t.tanggal} • ${t.barang} (${t.qty}x)</p>
-          </div>
+          <div><p class="font-bold">${esc(t.nama)} <span class="text-slate-400">(${esc(t.nik)})</span></p><p class="text-slate-500">${esc(t.tanggal)} • ${esc(t.barang)} (${t.qty}x)</p></div>
           <p class="font-extrabold text-red-600">Rp${t.total.toLocaleString('id-ID')}</p>
         </div>`).join('');
     }
 
     function renderPelanggan() {
-      const q = (document.getElementById('cariPelanggan').value || '').toLowerCase();
+      const isManajer = APP_DATA.user.role === 'Manajer';
+      const q = (cariPelanggan.value || '').toLowerCase();
       const list = APP_DATA.pelanggan.filter(p => p.nik.includes(q) || p.no_kk.includes(q) || p.nama.toLowerCase().includes(q));
-      document.getElementById('listPelanggan').innerHTML = list.map(p => `
-        <div class="border border-slate-100 rounded-xl p-3 text-xs flex justify-between items-center">
-          <div><p class="font-bold">${p.nama}</p><p class="text-slate-500">NIK: ${p.nik} | KK: ${p.no_kk || '-'}</p></div>
-          <div class="flex gap-2">
-            ${p.fotoKtp ? `<a href="${p.fotoKtp}" target="_blank" class="text-red-600 font-bold underline">KTP</a>` : ''}
-            ${p.fotoKk ? `<a href="${p.fotoKk}" target="_blank" class="text-blue-600 font-bold underline">KK</a>` : ''}
+      listPelanggan.innerHTML = list.map(p => `
+        <div class="border border-slate-100 rounded-xl p-3 text-xs flex justify-between items-center gap-2">
+          <div>
+            <p class="font-bold text-sm">${esc(p.nama)} <span class="text-[10px] bg-slate-100 px-1.5 py-0.5 rounded">${esc(p.kategori)}</span></p>
+            <p class="text-slate-500">NIK: ${esc(p.nik)} | KK: ${esc(p.no_kk || '-')}</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            ${p.fotoKtp ? `<a href="${esc(p.fotoKtp)}" target="_blank" class="text-red-600 font-bold underline mr-1">KTP</a>` : ''}
+            ${p.fotoKk ? `<a href="${esc(p.fotoKk)}" target="_blank" class="text-blue-600 font-bold underline mr-1">KK</a>` : ''}
+            <button onclick='modalPelanggan(${JSON.stringify(p)})' class="px-2 py-1 bg-slate-200 rounded-lg font-bold">Edit</button>
+            ${isManajer ? `<button onclick="konfirmasiHapusPelanggan('${esc(p.nik)}','${esc(p.nama)}')" class="px-2 py-1 bg-red-100 text-red-700 rounded-lg font-bold">Hapus</button>` : ''}
           </div>
         </div>`).join('');
     }
 
+    // ==================== MODAL CRUD SWEETALERT2 ====================
+
+    async function modalTambahStok() {
+      const { value: v } = await Swal.fire({
+        title: 'Tambah / Restock Barang',
+        html: `
+          <input id="swKode" class="swal2-input text-sm" placeholder="Kode (misal BRG-04)">
+          <input id="swNama" class="swal2-input text-sm" placeholder="Nama Barang">
+          <input id="swHarga" type="number" class="swal2-input text-sm" placeholder="Harga Satuan">
+          <input id="swStok" type="number" class="swal2-input text-sm" placeholder="Jumlah Stok">
+          <input id="swSatuan" class="swal2-input text-sm" placeholder="Satuan (Tabung/Pak/Pcs)">`,
+        confirmButtonText: 'Simpan', confirmButtonColor: '#dc2626', showCancelButton: true,
+        preConfirm: () => ({ kode: swKode.value, nama: swNama.value, harga: swHarga.value, stok: swStok.value, satuan: swSatuan.value })
+      });
+      if (!v) return;
+      try { const r = await callAPI('tambahBarang', v); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); }
+      catch (e) { Swal.fire('Gagal', e.message, 'error'); }
+    }
+
+    async function modalEditStok(b) {
+      const { value: v } = await Swal.fire({
+        title: `Edit ${b.kode}`,
+        html: `
+          <input id="swNama" class="swal2-input text-sm" value="${esc(b.nama)}" placeholder="Nama Barang">
+          <input id="swHarga" type="number" class="swal2-input text-sm" value="${b.harga}" placeholder="Harga">
+          <input id="swStok" type="number" class="swal2-input text-sm" value="${b.stok}" placeholder="Stok">
+          <input id="swSatuan" class="swal2-input text-sm" value="${esc(b.satuan)}" placeholder="Satuan">`,
+        confirmButtonText: 'Update', confirmButtonColor: '#dc2626', showCancelButton: true,
+        preConfirm: () => ({ kode: b.kode, nama: swNama.value, harga: swHarga.value, stok: swStok.value, satuan: swSatuan.value })
+      });
+      if (!v) return;
+      try { const r = await callAPI('editBarang', v); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); }
+      catch (e) { Swal.fire('Gagal', e.message, 'error'); }
+    }
+
+    async function konfirmasiHapusStok(kode, nama) {
+      const c = await Swal.fire({ title: `Hapus ${nama}?`, text: 'Data barang akan dihapus permanen.', icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626', confirmButtonText: 'Ya, Hapus' });
+      if (!c.isConfirmed) return;
+      try { const r = await callAPI('hapusBarang', { kode }); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); }
+      catch (e) { Swal.fire('Gagal', e.message, 'error'); }
+    }
+
+    async function modalPelanggan(p = null) {
+      const { value: v } = await Swal.fire({
+        title: p ? 'Edit Pelanggan' : 'Tambah Pelanggan Manual',
+        html: `
+          <input id="swNik" maxlength="16" class="swal2-input text-sm" value="${esc(p?.nik)}" ${p ? 'readonly' : ''} placeholder="NIK (16 Digit) *">
+          <input id="swNama" class="swal2-input text-sm" value="${esc(p?.nama)}" placeholder="Nama Lengkap *">
+          <input id="swKk" maxlength="16" class="swal2-input text-sm" value="${esc(p?.no_kk)}" placeholder="No. KK (16 Digit)">
+          <input id="swAlamat" class="swal2-input text-sm" value="${esc(p?.alamat)}" placeholder="Alamat">
+          <input id="swHp" class="swal2-input text-sm" value="${esc(p?.hp)}" placeholder="No. HP">`,
+        confirmButtonText: 'Simpan', confirmButtonColor: '#dc2626', showCancelButton: true,
+        preConfirm: () => ({ nik: swNik.value, nama: swNama.value, no_kk: swKk.value, alamat: swAlamat.value, hp: swHp.value })
+      });
+      if (!v) return;
+      try { const r = await callAPI('simpanPelanggan', v); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); }
+      catch (e) { Swal.fire('Gagal', e.message, 'error'); }
+    }
+
+    async function konfirmasiHapusPelanggan(nik, nama) {
+      const c = await Swal.fire({ title: `Hapus ${nama}?`, text: `NIK: ${nik}`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626', confirmButtonText: 'Ya, Hapus' });
+      if (!c.isConfirmed) return;
+      try { const r = await callAPI('hapusPelanggan', { nik }); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); }
+      catch (e) { Swal.fire('Gagal', e.message, 'error'); }
+    }
+
+    // ==================== TRANSAKSI & AI ====================
+
     function bukaTab(nama) {
       document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
       document.getElementById('tab-' + nama).classList.remove('hidden');
-      document.querySelectorAll('.nav-btn').forEach(b => {
-        b.className = b.dataset.tab === nama
-          ? 'nav-btn px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-red-600'
-          : 'nav-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-red-100 hover:bg-white/10';
-      });
-      document.querySelectorAll('.mob-btn').forEach(b => {
-        b.className = b.dataset.tab === nama ? 'mob-btn text-red-600 text-[11px] font-bold' : 'mob-btn text-slate-500 text-[11px] font-semibold';
-      });
+      document.querySelectorAll('.nav-btn').forEach(b => b.className = b.dataset.tab === nama ? 'nav-btn px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-red-600' : 'nav-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-red-100');
+      document.querySelectorAll('.mob-btn').forEach(b => b.className = b.dataset.tab === nama ? 'mob-btn text-red-600 text-[11px] font-bold' : 'mob-btn text-slate-500 text-[11px] font-semibold');
     }
 
     function updateFileLabel(inputId, lblId) {
@@ -387,118 +400,62 @@
 
     const readBase64 = file => new Promise(res => {
       if (!file) return res(null);
-      const r = new FileReader();
-      r.onload = e => res({ base64: e.target.result.split(',')[1], mime: file.type });
-      r.readAsDataURL(file);
+      const r = new FileReader(); r.onload = e => res({ base64: e.target.result.split(',')[1], mime: file.type }); r.readAsDataURL(file);
     });
 
     async function prosesAI() {
-      const fKtp = document.getElementById('fotoKtpInput').files[0];
-      const fKk = document.getElementById('fotoKkInput').files[0];
-      if (!fKtp && !fKk) return alert('Pilih minimal 1 foto (KTP atau KK).');
-
-      const btn = document.getElementById('btnAI');
-      const status = document.getElementById('statusAI');
-      btn.disabled = true;
-      status.innerText = 'Mengunggah ke Drive & membaca KTP/KK dengan AI...';
-
+      const fKtp = fotoKtpInput.files[0], fKk = fotoKkInput.files[0];
+      if (!fKtp && !fKk) return Swal.fire('Perhatian', 'Pilih minimal 1 foto (KTP atau KK).', 'warning');
+      Swal.fire({ title: 'AI sedang membaca dokumen...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
         const [ktp, kk] = await Promise.all([readBase64(fKtp), readBase64(fKk)]);
-        const res = await callAPI('prosesAI', {
-          ktpBase64: ktp?.base64, ktpMime: ktp?.mime,
-          kkBase64: kk?.base64, kkMime: kk?.mime,
-          catatanPesanan: document.getElementById('catatanAI').value
-        });
-        if (res.nik) document.getElementById('nik').value = res.nik;
-        if (res.nama) document.getElementById('nama').value = res.nama;
-        if (res.no_kk) document.getElementById('no_kk').value = res.no_kk;
-        if (res.alamat) document.getElementById('alamat').value = res.alamat;
-        if (res.kode_barang) document.getElementById('kode_barang').value = res.kode_barang;
-        if (res.qty) document.getElementById('qty').value = res.qty;
-        if (res.kategori_pembeli) document.getElementById('kategori').value = res.kategori_pembeli;
-        document.getElementById('fotoKtpUrl').value = res.fotoKtpUrl || '';
-        document.getElementById('fotoKkUrl').value = res.fotoKkUrl || '';
-        status.innerText = 'Berhasil! Silakan klik "Cek Jatah" atau langsung Simpan.';
+        const res = await callAPI('prosesAI', { ktpBase64: ktp?.base64, ktpMime: ktp?.mime, kkBase64: kk?.base64, kkMime: kk?.mime, catatanPesanan: catatanAI.value });
+        if (res.nik) nik.value = res.nik;
+        if (res.nama) nama.value = res.nama;
+        if (res.no_kk) no_kk.value = res.no_kk;
+        if (res.alamat) alamat.value = res.alamat;
+        if (res.kode_barang) kode_barang.value = res.kode_barang;
+        if (res.qty) qty.value = res.qty;
+        if (res.kategori_pembeli) kategori.value = res.kategori_pembeli;
+        fotoKtpUrl.value = res.fotoKtpUrl || ''; fotoKkUrl.value = res.fotoKkUrl || '';
+        Swal.close(); Toast.fire({ icon: 'success', title: 'Data berhasil diekstrak!' });
         cekJatahSekarang();
-      } catch (err) {
-        status.innerText = 'Error: ' + err.message;
-      } finally { btn.disabled = false; }
+      } catch (err) { Swal.fire('Gagal Scan AI', err.message, 'error'); }
     }
 
     async function cekJatahSekarang() {
-      const box = document.getElementById('boxKuota');
       try {
-        const res = await callAPI('cekKuota', {
-          nik: document.getElementById('nik').value,
-          no_kk: document.getElementById('no_kk').value,
-          kode_barang: document.getElementById('kode_barang').value,
-          kategori: document.getElementById('kategori').value,
-          qty: document.getElementById('qty').value
-        });
-        box.classList.remove('hidden');
-        box.className = res.boleh
-          ? 'text-xs p-2.5 rounded-xl font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200'
-          : 'text-xs p-2.5 rounded-xl font-semibold bg-red-50 text-red-700 border border-red-200';
-        box.innerText = res.pesan;
-      } catch (err) { alert(err.message); }
+        const res = await callAPI('cekKuota', { nik: nik.value, no_kk: no_kk.value, kode_barang: kode_barang.value, kategori: kategori.value, qty: qty.value });
+        boxKuota.classList.remove('hidden');
+        boxKuota.className = res.boleh ? 'text-xs p-2.5 rounded-xl font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200' : 'text-xs p-2.5 rounded-xl font-semibold bg-red-50 text-red-700 border border-red-200';
+        boxKuota.innerText = res.pesan;
+      } catch (err) { Toast.fire({ icon: 'error', title: err.message }); }
     }
 
     function cekPelangganLama() {
-      const nik = document.getElementById('nik').value.trim();
-      const found = APP_DATA.pelanggan.find(p => p.nik === nik);
-      if (found) {
-        document.getElementById('nama').value = found.nama;
-        document.getElementById('no_kk').value = found.no_kk || '';
-        document.getElementById('alamat').value = found.alamat || '';
-      }
+      const found = APP_DATA.pelanggan.find(p => p.nik === nik.value.trim());
+      if (found) { nama.value = found.nama; no_kk.value = found.no_kk || ''; alamat.value = found.alamat || ''; kategori.value = found.kategori || 'Rumah Tangga'; }
     }
 
     async function kirimTransaksi(e) {
       e.preventDefault();
+      Swal.fire({ title: 'Menyimpan transaksi...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
       try {
         const res = await callAPI('simpanTransaksi', {
-          nik: document.getElementById('nik').value,
-          no_kk: document.getElementById('no_kk').value,
-          nama: document.getElementById('nama').value,
-          kategori: document.getElementById('kategori').value,
-          alamat: document.getElementById('alamat').value,
-          kode_barang: document.getElementById('kode_barang').value,
-          qty: document.getElementById('qty').value,
-          fotoKtpUrl: document.getElementById('fotoKtpUrl').value,
-          fotoKkUrl: document.getElementById('fotoKkUrl').value
+          nik: nik.value, no_kk: no_kk.value, nama: nama.value, kategori: kategori.value, alamat: alamat.value,
+          kode_barang: kode_barang.value, qty: qty.value, fotoKtpUrl: fotoKtpUrl.value, fotoKkUrl: fotoKkUrl.value
         });
-        alert(`Transaksi ${res.idTrx} berhasil! Total: Rp${res.total.toLocaleString('id-ID')}`);
-        e.target.reset();
-        document.getElementById('boxKuota').classList.add('hidden');
-        muatApp();
-      } catch (err) { alert(err.message); }
-    }
-
-    async function simpanBarang(e) {
-      e.preventDefault();
-      try {
-        const res = await callAPI('tambahBarang', {
-          kode: document.getElementById('bKode').value,
-          nama: document.getElementById('bNama').value,
-          harga: document.getElementById('bHarga').value,
-          stok: document.getElementById('bStok').value
-        });
-        alert(res.msg); e.target.reset(); muatApp();
-      } catch (err) { alert(err.message); }
+        Swal.fire('Transaksi Berhasil', `ID: ${res.idTrx}\nTotal: Rp${res.total.toLocaleString('id-ID')}`, 'success');
+        e.target.reset(); boxKuota.classList.add('hidden'); muatApp();
+      } catch (err) { Swal.fire('Transaksi Ditolak', err.message, 'error'); }
     }
 
     async function simpanKuota(e) {
       e.preventDefault();
       try {
-        const res = await callAPI('simpanAturanKuota', {
-          kode_barang: document.getElementById('kKode').value,
-          dasar_kuota: document.getElementById('kDasar').value,
-          kategori: document.getElementById('kKat').value,
-          maks_qty: document.getElementById('kMaks').value,
-          periode_hari: document.getElementById('kHari').value
-        });
-        alert(res.msg); e.target.reset(); muatApp();
-      } catch (err) { alert(err.message); }
+        const r = await callAPI('simpanAturanKuota', { kode_barang: kKode.value, dasar_kuota: kDasar.value, kategori: kKat.value, maks_qty: kMaks.value, periode_hari: kHari.value });
+        Toast.fire({ icon: 'success', title: r.msg }); e.target.reset(); muatApp();
+      } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
     }
 
     window.onload = muatApp;
