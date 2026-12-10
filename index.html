@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>KDKMP POS — Koperasi Merah Putih</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen pb-20 md:pb-8">
+
+  <!-- HALAMAN AUTH (LOGIN / REGISTER) -->
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-red-700 via-red-600 to-rose-700">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 md:p-8">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-11 h-11 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold text-lg shadow">KM</div>
+        <div>
+          <h1 class="font-extrabold text-lg text-slate-900 leading-tight">Koperasi Merah Putih</h1>
+          <p class="text-xs text-slate-500">Sistem Penjualan NIK, Kuota & AI</p>
+        </div>
+      </div>
+
+      <div class="flex bg-slate-100 p-1 rounded-xl mb-5">
+        <button onclick="switchAuth('login')" id="tabLoginBtn" class="w-1/2 py-2 text-xs font-bold rounded-lg bg-white text-red-600 shadow-sm">Masuk</button>
+        <button onclick="switchAuth('register')" id="tabRegBtn" class="w-1/2 py-2 text-xs font-bold rounded-lg text-slate-500">Daftar KDKMP</button>
+      </div>
+
+      <!-- Form Login -->
+      <form id="formLogin" onsubmit="handleLogin(event)" class="space-y-3">
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Email</label>
+          <input type="email" id="loginEmail" required class="w-full mt-1 border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:border-red-500" placeholder="email@koperasi.id" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Password</label>
+          <input type="password" id="loginPass" required class="w-full mt-1 border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:border-red-500" placeholder="••••••••" />
+        </div>
+        <button type="submit" id="btnLogin" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl text-sm shadow-md shadow-red-200 transition">Masuk ke Aplikasi</button>
+      </form>
+
+      <!-- Form Register -->
+      <form id="formRegister" onsubmit="handleRegister(event)" class="space-y-3 hidden">
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Nama KDKMP</label>
+          <input type="text" id="regKdkmp" required class="w-full mt-1 border border-slate-200 rounded-xl p-2.5 text-sm" placeholder="KDKMP Desa Sukamaju" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Nama Manajer / Petugas</label>
+          <input type="text" id="regManajer" required class="w-full mt-1 border border-slate-200 rounded-xl p-2.5 text-sm" placeholder="Budi Santoso" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Email</label>
+          <input type="email" id="regEmail" required class="w-full mt-1 border border-slate-200 rounded-xl p-2.5 text-sm" placeholder="manajer@kdkmp.id" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Password (min. 6 karakter)</label>
+          <input type="password" id="regPass" required minlength="6" class="w-full mt-1 border border-slate-200 rounded-xl p-2.5 text-sm" />
+        </div>
+        <button type="submit" id="btnReg" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl text-sm shadow-md shadow-red-200">Daftar Akun Baru</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- HALAMAN UTAMA APLIKASI -->
+  <div id="appScreen" class="hidden">
+    <!-- Top Header Merah Putih -->
+    <header class="bg-red-600 text-white sticky top-0 z-30 shadow-md">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex justify-between items-center">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="bg-white text-red-600 font-extrabold text-xs px-2 py-0.5 rounded-md">KDKMP</span>
+            <h1 id="hdrKdkmp" class="font-bold text-sm md:text-base truncate max-w-[180px] md:max-w-xs">Koperasi Merah Putih</h1>
+          </div>
+          <p id="hdrUser" class="text-[11px] text-red-100 mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="badgeOmzet" class="hidden sm:inline-block bg-red-700/80 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Rp0</span>
+          <button onclick="handleLogout()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Keluar</button>
+        </div>
+      </div>
+
+      <!-- Desktop Tabs -->
+      <div class="hidden md:flex max-w-5xl mx-auto px-4 gap-1 pb-2">
+        <button onclick="bukaTab('kasir')" class="nav-btn px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-red-600" data-tab="kasir">Kasir & AI</button>
+        <button onclick="bukaTab('stok')" class="nav-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-red-100 hover:bg-white/10" data-tab="stok">Stok</button>
+        <button onclick="bukaTab('kuota')" class="nav-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-red-100 hover:bg-white/10" data-tab="kuota">Aturan Kuota</button>
+        <button onclick="bukaTab('pelanggan')" class="nav-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-red-100 hover:bg-white/10" data-tab="pelanggan">Pelanggan</button>
+        <button onclick="bukaTab('laporan')" class="nav-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-red-100 hover:bg-white/10" data-tab="laporan">Laporan</button>
+      </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto p-3 md:p-6">
+      <!-- TAB KASIR & AI -->
+      <div id="tab-kasir" class="tab-panel grid md:grid-cols-2 gap-4">
+        <div class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-red-100">
+          <h2 class="font-bold text-sm text-red-600 mb-1">1. Scan 2 Foto Dokumen (AI)</h2>
+          <p class="text-xs text-slate-500 mb-3">Ambil foto KTP & KK langsung dari kamera HP untuk isi NIK, No. KK, dan cek jatah otomatis.</p>
+
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <label class="border-2 border-dashed border-slate-200 rounded-xl p-3 text-center cursor-pointer hover:border-red-400 bg-slate-50">
+              <span class="block text-xs font-bold text-slate-700">Foto KTP</span>
+              <span id="lblKtp" class="block text-[10px] text-slate-400 mt-0.5 truncate">Ketuk untuk foto</span>
+              <input type="file" id="fotoKtpInput" accept="image/*" capture="environment" class="hidden" onchange="updateFileLabel('fotoKtpInput','lblKtp')" />
+            </label>
+            <label class="border-2 border-dashed border-slate-200 rounded-xl p-3 text-center cursor-pointer hover:border-red-400 bg-slate-50">
+              <span class="block text-xs font-bold text-slate-700">Foto KK</span>
+              <span id="lblKk" class="block text-[10px] text-slate-400 mt-0.5 truncate">Ketuk untuk foto</span>
+              <input type="file" id="fotoKkInput" accept="image/*" capture="environment" class="hidden" onchange="updateFileLabel('fotoKkInput','lblKk')" />
+            </label>
+          </div>
+
+          <input type="text" id="catatanAI" placeholder="Catatan: misal beli gas 1 atau beras 2 pak" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm mb-3" />
+          <button onclick="prosesAI()" id="btnAI" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl text-sm shadow-sm">
+            Scan KTP & KK dengan AI
+          </button>
+          <p id="statusAI" class="text-xs mt-2 text-slate-500"></p>
+        </div>
+
+        <div class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-slate-100">
+          <h2 class="font-bold text-sm text-slate-800 mb-3">2. Konfirmasi Transaksi & Cek Jatah</h2>
+          <form onsubmit="kirimTransaksi(event)" class="space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[11px] font-bold text-slate-600">NIK (16 Digit) *</label>
+                <input type="text" id="nik" required maxlength="16" oninput="cekPelangganLama()" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm" />
+              </div>
+              <div>
+                <label class="text-[11px] font-bold text-slate-600">No. KK (16 Digit)</label>
+                <input type="text" id="no_kk" maxlength="16" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[11px] font-bold text-slate-600">Nama Pelanggan *</label>
+                <input type="text" id="nama" required class="w-full border border-slate-200 rounded-xl p-2.5 text-sm" />
+              </div>
+              <div>
+                <label class="text-[11px] font-bold text-slate-600">Kategori Pembeli</label>
+                <select id="kategori" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm bg-white">
+                  <option value="Rumah Tangga">Rumah Tangga</option>
+                  <option value="Usaha Mikro">Usaha Mikro</option>
+                </select>
+              </div>
+            </div>
+            <input type="text" id="alamat" placeholder="Alamat singkat" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm" />
+
+            <div class="grid grid-cols-3 gap-2">
+              <div class="col-span-2">
+                <label class="text-[11px] font-bold text-slate-600">Barang *</label>
+                <select id="kode_barang" required class="w-full border border-slate-200 rounded-xl p-2.5 text-sm bg-white"></select>
+              </div>
+              <div>
+                <label class="text-[11px] font-bold text-slate-600">Qty *</label>
+                <input type="number" id="qty" value="1" min="1" required class="w-full border border-slate-200 rounded-xl p-2.5 text-sm" />
+              </div>
+            </div>
+
+            <button type="button" onclick="cekJatahSekarang()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded-xl text-xs">
+              Cek Jatah / Kuota Pembelian
+            </button>
+            <div id="boxKuota" class="hidden text-xs p-2.5 rounded-xl font-medium"></div>
+
+            <input type="hidden" id="fotoKtpUrl" />
+            <input type="hidden" id="fotoKkUrl" />
+
+            <button type="submit" id="btnSimpan" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm shadow-sm">
+              Simpan Transaksi & Potong Stok
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- TAB STOK -->
+      <div id="tab-stok" class="tab-panel hidden bg-white p-4 rounded-2xl shadow-sm">
+        <h2 class="font-bold text-sm mb-3">Stok Tersedia</h2>
+        <form id="formTambahBarang" onsubmit="simpanBarang(event)" class="hidden grid grid-cols-2 md:grid-cols-5 gap-2 mb-4 bg-red-50/60 p-3 rounded-xl">
+          <input type="text" id="bKode" placeholder="Kode (BRG-04)" required class="border rounded-lg p-2 text-xs" />
+          <input type="text" id="bNama" placeholder="Nama Barang" required class="border rounded-lg p-2 text-xs" />
+          <input type="number" id="bHarga" placeholder="Harga" required class="border rounded-lg p-2 text-xs" />
+          <input type="number" id="bStok" placeholder="Stok +" required class="border rounded-lg p-2 text-xs" />
+          <button type="submit" class="bg-red-600 text-white rounded-lg p-2 text-xs font-bold col-span-2 md:col-span-1">+ Simpan</button>
+        </form>
+        <div id="listStok" class="grid sm:grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <!-- TAB ATURAN KUOTA -->
+      <div id="tab-kuota" class="tab-panel hidden bg-white p-4 rounded-2xl shadow-sm">
+        <h2 class="font-bold text-sm mb-3">Aturan Jatah Pembelian</h2>
+        <form id="formTambahKuota" onsubmit="simpanKuota(event)" class="hidden grid grid-cols-2 md:grid-cols-5 gap-2 mb-4 bg-red-50/60 p-3 rounded-xl">
+          <select id="kKode" class="border rounded-lg p-2 text-xs bg-white"></select>
+          <select id="kDasar" class="border rounded-lg p-2 text-xs bg-white"><option value="NIK">Per NIK</option><option value="NO_KK">Per No. KK</option></select>
+          <select id="kKat" class="border rounded-lg p-2 text-xs bg-white"><option value="Rumah Tangga">Rumah Tangga</option><option value="Usaha Mikro">Usaha Mikro</option><option value="Semua">Semua</option></select>
+          <input type="number" id="kMaks" placeholder="Maks Qty" required class="border rounded-lg p-2 text-xs" />
+          <input type="number" id="kHari" placeholder="Hari (7 / 30)" required class="border rounded-lg p-2 text-xs" />
+          <button type="submit" class="bg-red-600 text-white rounded-lg p-2 text-xs font-bold col-span-2 md:col-span-5">+ Tambah Aturan Kuota</button>
+        </form>
+        <div id="listKuota" class="space-y-2"></div>
+      </div>
+
+      <!-- TAB PELANGGAN -->
+      <div id="tab-pelanggan" class="tab-panel hidden bg-white p-4 rounded-2xl shadow-sm">
+        <input type="text" id="cariPelanggan" oninput="renderPelanggan()" placeholder="Cari NIK / No. KK / Nama..." class="w-full border border-slate-200 rounded-xl p-2.5 text-sm mb-3" />
+        <div id="listPelanggan" class="space-y-2"></div>
+      </div>
+
+      <!-- TAB LAPORAN -->
+      <div id="tab-laporan" class="tab-panel hidden bg-white p-4 rounded-2xl shadow-sm">
+        <div class="flex justify-between items-center mb-3">
+          <h2 class="font-bold text-sm">Riwayat Transaksi</h2>
+          <a id="linkSheet" href="#" target="_blank" class="text-xs font-bold text-red-600 underline">Buka Laporan Sheets</a>
+        </div>
+        <div id="listLaporan" class="space-y-2"></div>
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex justify-around py-2 z-30">
+      <button onclick="bukaTab('kasir')" class="mob-btn text-red-600 text-[11px] font-bold" data-tab="kasir">Kasir</button>
+      <button onclick="bukaTab('stok')" class="mob-btn text-slate-500 text-[11px] font-semibold" data-tab="stok">Stok</button>
+      <button onclick="bukaTab('kuota')" class="mob-btn text-slate-500 text-[11px] font-semibold" data-tab="kuota">Kuota</button>
+      <button onclick="bukaTab('pelanggan')" class="mob-btn text-slate-500 text-[11px] font-semibold" data-tab="pelanggan">Warga</button>
+      <button onclick="bukaTab('laporan')" class="mob-btn text-slate-500 text-[11px] font-semibold" data-tab="laporan">Laporan</button>
+    </nav>
+  </div>
+
+  <script>
+    // TEMPEL URL WEB APP APPS SCRIPT DI SINI JIKA DEPLOY KE VERCEL / GITHUB
+    const GAS_API_URL = 'PASTE_URL_WEB_APP_APPS_SCRIPT_DISINI';
+    let APP_DATA = { stok: [], pelanggan: [], aturanKuota: [], transaksiTerbaru: [] };
+
+    function callAPI(action, payload = {}) {
+      const token = localStorage.getItem('kdkmp_token') || '';
+      // Otomatis pakai google.script.run jika dibuka di Apps Script
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        return new Promise((resolve, reject) => {
+          const fnMap = {
+            login: 'loginUser', register: 'registerUser', logout: 'logoutUser',
+            getInitialData: 'getInitialData', prosesAI: 'prosesFotoDenganAI',
+            cekKuota: 'cekKuotaPembelian', simpanTransaksi: 'simpanTransaksi',
+            tambahBarang: 'tambahBarangBaru', simpanAturanKuota: 'simpanAturanKuota'
+          };
+          const runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(e => reject(new Error(e.message)));
+          if (action === 'login' || action === 'register') runner[fnMap[action]](payload);
+          else if (action === 'logout' || action === 'getInitialData') runner[fnMap[action]](token);
+          else runner[fnMap[action]](token, payload);
+        });
+      }
+      // Mode Vercel / GitHub Pages (fetch ke doPost Apps Script)
+      return fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, token, payload })
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (!res.ok) throw new Error(res.error || 'Terjadi kesalahan server.');
+        return res.data;
+      });
+    }
+
+    function switchAuth(mode) {
+      document.getElementById('formLogin').classList.toggle('hidden', mode !== 'login');
+      document.getElementById('formRegister').classList.toggle('hidden', mode !== 'register');
+      document.getElementById('tabLoginBtn').className = mode === 'login' ? 'w-1/2 py-2 text-xs font-bold rounded-lg bg-white text-red-600 shadow-sm' : 'w-1/2 py-2 text-xs font-bold rounded-lg text-slate-500';
+      document.getElementById('tabRegBtn').className = mode === 'register' ? 'w-1/2 py-2 text-xs font-bold rounded-lg bg-white text-red-600 shadow-sm' : 'w-1/2 py-2 text-xs font-bold rounded-lg text-slate-500';
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      try {
+        const res = await callAPI('login', {
+          email: document.getElementById('loginEmail').value,
+          password: document.getElementById('loginPass').value
+        });
+        localStorage.setItem('kdkmp_token', res.token);
+        muatApp();
+      } catch (err) { alert(err.message); }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      try {
+        const res = await callAPI('register', {
+          nama_kdkmp: document.getElementById('regKdkmp').value,
+          nama_manajer: document.getElementById('regManajer').value,
+          email: document.getElementById('regEmail').value,
+          password: document.getElementById('regPass').value
+        });
+        alert(res.msg);
+        switchAuth('login');
+      } catch (err) { alert(err.message); }
+    }
+
+    async function handleLogout() {
+      await callAPI('logout').catch(() => {});
+      localStorage.removeItem('kdkmp_token');
+      location.reload();
+    }
+
+    async function muatApp() {
+      if (!localStorage.getItem('kdkmp_token')) return;
+      try {
+        const res = await callAPI('getInitialData');
+        APP_DATA = res;
+        document.getElementById('authScreen').classList.add('hidden');
+        document.getElementById('appScreen').classList.remove('hidden');
+        document.getElementById('hdrKdkmp').innerText = res.user.namaKdkmp;
+        document.getElementById('hdrUser').innerText = `${res.user.namaManajer} • Role: ${res.user.role}`;
+        document.getElementById('badgeOmzet').innerText = `Hari ini: Rp${res.ringkasan.omzetHariIni.toLocaleString('id-ID')}`;
+        document.getElementById('linkSheet').href = res.sheetUrl;
+
+        // Autorisasi UI khusus Manajer
+        const isManajer = res.user.role === 'Manajer';
+        document.getElementById('formTambahBarang').classList.toggle('hidden', !isManajer);
+        document.getElementById('formTambahKuota').classList.toggle('hidden', !isManajer);
+
+        renderSemua();
+      } catch (err) {
+        if (err.message.includes('AUTH_REQUIRED')) {
+          localStorage.removeItem('kdkmp_token');
+        } else alert(err.message);
+      }
+    }
+
+    function renderSemua() {
+      const opts = APP_DATA.stok.map(b => `<option value="${b.kode}">${b.nama} — Rp${b.harga.toLocaleString('id-ID')} (${b.stok})</option>`).join('');
+      document.getElementById('kode_barang').innerHTML = opts;
+      document.getElementById('kKode').innerHTML = opts;
+
+      document.getElementById('listStok').innerHTML = APP_DATA.stok.map(b => `
+        <div class="border border-slate-100 rounded-xl p-3 flex justify-between items-center bg-slate-50/50">
+          <div><p class="font-bold text-sm">${b.nama}</p><p class="text-xs text-slate-500">${b.kode} • Rp${b.harga.toLocaleString('id-ID')}</p></div>
+          <span class="px-3 py-1 rounded-lg text-xs font-extrabold ${b.stok <= 5 ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">${b.stok} ${b.satuan}</span>
+        </div>`).join('');
+
+      document.getElementById('listKuota').innerHTML = APP_DATA.aturanKuota.map(k => `
+        <div class="border border-slate-100 rounded-xl p-3 text-xs flex justify-between items-center">
+          <div><p class="font-bold text-slate-800">${k.kode} • ${k.kategori}</p><p class="text-slate-500">${k.ket || `Maks ${k.maks} per ${k.hari} hari (${k.dasar})`}</p></div>
+          <span class="bg-red-50 text-red-600 font-bold px-2.5 py-1 rounded-lg">${k.dasar}</span>
+        </div>`).join('');
+
+      renderPelanggan();
+      document.getElementById('listLaporan').innerHTML = APP_DATA.transaksiTerbaru.map(t => `
+        <div class="border border-slate-100 rounded-xl p-3 text-xs flex justify-between items-center">
+          <div>
+            <p class="font-bold text-slate-800">${t.nama} <span class="font-normal text-slate-400">(${t.nik})</span></p>
+            <p class="text-slate-500">${t.tanggal} • ${t.barang} (${t.qty}x)</p>
+          </div>
+          <p class="font-extrabold text-red-600">Rp${t.total.toLocaleString('id-ID')}</p>
+        </div>`).join('');
+    }
+
+    function renderPelanggan() {
+      const q = (document.getElementById('cariPelanggan').value || '').toLowerCase();
+      const list = APP_DATA.pelanggan.filter(p => p.nik.includes(q) || p.no_kk.includes(q) || p.nama.toLowerCase().includes(q));
+      document.getElementById('listPelanggan').innerHTML = list.map(p => `
+        <div class="border border-slate-100 rounded-xl p-3 text-xs flex justify-between items-center">
+          <div><p class="font-bold">${p.nama}</p><p class="text-slate-500">NIK: ${p.nik} | KK: ${p.no_kk || '-'}</p></div>
+          <div class="flex gap-2">
+            ${p.fotoKtp ? `<a href="${p.fotoKtp}" target="_blank" class="text-red-600 font-bold underline">KTP</a>` : ''}
+            ${p.fotoKk ? `<a href="${p.fotoKk}" target="_blank" class="text-blue-600 font-bold underline">KK</a>` : ''}
+          </div>
+        </div>`).join('');
+    }
+
+    function bukaTab(nama) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + nama).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.className = b.dataset.tab === nama
+          ? 'nav-btn px-4 py-1.5 rounded-lg text-xs font-bold bg-white text-red-600'
+          : 'nav-btn px-4 py-1.5 rounded-lg text-xs font-semibold text-red-100 hover:bg-white/10';
+      });
+      document.querySelectorAll('.mob-btn').forEach(b => {
+        b.className = b.dataset.tab === nama ? 'mob-btn text-red-600 text-[11px] font-bold' : 'mob-btn text-slate-500 text-[11px] font-semibold';
+      });
+    }
+
+    function updateFileLabel(inputId, lblId) {
+      const f = document.getElementById(inputId).files[0];
+      document.getElementById(lblId).innerText = f ? f.name : 'Ketuk untuk foto';
+    }
+
+    const readBase64 = file => new Promise(res => {
+      if (!file) return res(null);
+      const r = new FileReader();
+      r.onload = e => res({ base64: e.target.result.split(',')[1], mime: file.type });
+      r.readAsDataURL(file);
+    });
+
+    async function prosesAI() {
+      const fKtp = document.getElementById('fotoKtpInput').files[0];
+      const fKk = document.getElementById('fotoKkInput').files[0];
+      if (!fKtp && !fKk) return alert('Pilih minimal 1 foto (KTP atau KK).');
+
+      const btn = document.getElementById('btnAI');
+      const status = document.getElementById('statusAI');
+      btn.disabled = true;
+      status.innerText = 'Mengunggah ke Drive & membaca KTP/KK dengan AI...';
+
+      try {
+        const [ktp, kk] = await Promise.all([readBase64(fKtp), readBase64(fKk)]);
+        const res = await callAPI('prosesAI', {
+          ktpBase64: ktp?.base64, ktpMime: ktp?.mime,
+          kkBase64: kk?.base64, kkMime: kk?.mime,
+          catatanPesanan: document.getElementById('catatanAI').value
+        });
+        if (res.nik) document.getElementById('nik').value = res.nik;
+        if (res.nama) document.getElementById('nama').value = res.nama;
+        if (res.no_kk) document.getElementById('no_kk').value = res.no_kk;
+        if (res.alamat) document.getElementById('alamat').value = res.alamat;
+        if (res.kode_barang) document.getElementById('kode_barang').value = res.kode_barang;
+        if (res.qty) document.getElementById('qty').value = res.qty;
+        if (res.kategori_pembeli) document.getElementById('kategori').value = res.kategori_pembeli;
+        document.getElementById('fotoKtpUrl').value = res.fotoKtpUrl || '';
+        document.getElementById('fotoKkUrl').value = res.fotoKkUrl || '';
+        status.innerText = 'Berhasil! Silakan klik "Cek Jatah" atau langsung Simpan.';
+        cekJatahSekarang();
+      } catch (err) {
+        status.innerText = 'Error: ' + err.message;
+      } finally { btn.disabled = false; }
+    }
+
+    async function cekJatahSekarang() {
+      const box = document.getElementById('boxKuota');
+      try {
+        const res = await callAPI('cekKuota', {
+          nik: document.getElementById('nik').value,
+          no_kk: document.getElementById('no_kk').value,
+          kode_barang: document.getElementById('kode_barang').value,
+          kategori: document.getElementById('kategori').value,
+          qty: document.getElementById('qty').value
+        });
+        box.classList.remove('hidden');
+        box.className = res.boleh
+          ? 'text-xs p-2.5 rounded-xl font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200'
+          : 'text-xs p-2.5 rounded-xl font-semibold bg-red-50 text-red-700 border border-red-200';
+        box.innerText = res.pesan;
+      } catch (err) { alert(err.message); }
+    }
+
+    function cekPelangganLama() {
+      const nik = document.getElementById('nik').value.trim();
+      const found = APP_DATA.pelanggan.find(p => p.nik === nik);
+      if (found) {
+        document.getElementById('nama').value = found.nama;
+        document.getElementById('no_kk').value = found.no_kk || '';
+        document.getElementById('alamat').value = found.alamat || '';
+      }
+    }
+
+    async function kirimTransaksi(e) {
+      e.preventDefault();
+      try {
+        const res = await callAPI('simpanTransaksi', {
+          nik: document.getElementById('nik').value,
+          no_kk: document.getElementById('no_kk').value,
+          nama: document.getElementById('nama').value,
+          kategori: document.getElementById('kategori').value,
+          alamat: document.getElementById('alamat').value,
+          kode_barang: document.getElementById('kode_barang').value,
+          qty: document.getElementById('qty').value,
+          fotoKtpUrl: document.getElementById('fotoKtpUrl').value,
+          fotoKkUrl: document.getElementById('fotoKkUrl').value
+        });
+        alert(`Transaksi ${res.idTrx} berhasil! Total: Rp${res.total.toLocaleString('id-ID')}`);
+        e.target.reset();
+        document.getElementById('boxKuota').classList.add('hidden');
+        muatApp();
+      } catch (err) { alert(err.message); }
+    }
+
+    async function simpanBarang(e) {
+      e.preventDefault();
+      try {
+        const res = await callAPI('tambahBarang', {
+          kode: document.getElementById('bKode').value,
+          nama: document.getElementById('bNama').value,
+          harga: document.getElementById('bHarga').value,
+          stok: document.getElementById('bStok').value
+        });
+        alert(res.msg); e.target.reset(); muatApp();
+      } catch (err) { alert(err.message); }
+    }
+
+    async function simpanKuota(e) {
+      e.preventDefault();
+      try {
+        const res = await callAPI('simpanAturanKuota', {
+          kode_barang: document.getElementById('kKode').value,
+          dasar_kuota: document.getElementById('kDasar').value,
+          kategori: document.getElementById('kKat').value,
+          maks_qty: document.getElementById('kMaks').value,
+          periode_hari: document.getElementById('kHari').value
+        });
+        alert(res.msg); e.target.reset(); muatApp();
+      } catch (err) { alert(err.message); }
+    }
+
+    window.onload = muatApp;
+  </script>
+</body>
+</html>
