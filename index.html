@@ -2,630 +2,1316 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-  <title>KDKMP POS — Koperasi Merah Putih</title>
-  <link rel="manifest" href="/manifest.json" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>KDKMP POS — SaaS Koperasi Merah Putih</title>
+  <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#dc2626" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; color: #0f172a; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .nav-btn.active { color: #dc2626; font-weight: 700; }
+    .nav-btn.active i { transform: scale(1.1); }
+    .m-label { display: block; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 4px; text-transform: uppercase; letter-spacing: .03em; }
+    .m-input { width: 100%; padding: 10px 13px; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 13px; color: #0f172a; background: #fff; outline: none; transition: border-color .15s, box-shadow .15s; }
+    .m-input:focus { border-color: #dc2626; box-shadow: 0 0 0 3px rgba(220,38,38,.12); }
+    .swal2-popup.modern-popup { border-radius: 24px !important; padding: 22px !important; border: 1px solid #f1f5f9 !important; box-shadow: 0 25px 50px -12px rgba(15,23,42,.2) !important; }
+    .swal2-title.modern-title { font-size: 17px !important; font-weight: 800 !important; color: #0f172a !important; padding-top: 4px !important; }
+    .swal2-html-container.modern-html { margin: 14px 0 6px !important; padding: 0 !important; text-align: left !important; }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen pb-24 md:pb-8">
+<body class="pb-20 md:pb-6">
 
-  <!-- AUTH SCREEN -->
-  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-red-700 via-red-600 to-rose-700">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 md:p-8">
-      <div class="flex items-center gap-3 mb-6">
-        <div class="w-11 h-11 rounded-xl bg-red-600 text-white flex items-center justify-center text-lg shadow"><i class="fa-solid fa-store"></i></div>
-        <div><h1 class="font-extrabold text-lg text-slate-900">Koperasi Merah Putih</h1><p class="text-xs text-slate-500">Sistem Penjualan NIK, Kuota & AI</p></div>
+<!-- ==================== SCREEN AUTH ==================== -->
+<div id="screenAuth" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-red-50 via-white to-slate-100">
+  <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-100 p-6 md:p-8">
+    <div class="text-center mb-6">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-red-600 text-white text-2xl font-extrabold shadow-lg shadow-red-200 mb-3">
+        <i class="fa-solid fa-store"></i>
       </div>
-      <div class="flex bg-slate-100 p-1 rounded-xl mb-5">
-        <button onclick="switchAuth('login')" id="tabLoginBtn" class="w-1/2 py-2 text-xs font-bold rounded-lg bg-white text-red-600 shadow-sm">Masuk</button>
-        <button onclick="switchAuth('register')" id="tabRegBtn" class="w-1/2 py-2 text-xs font-bold rounded-lg text-slate-500">Daftar KDKMP</button>
+      <h1 class="text-2xl font-extrabold text-slate-900">KDKMP POS</h1>
+      <p class="text-xs text-slate-500 mt-1">Sistem Kasir, Kuota NIK/KK & Scan AI Koperasi Merah Putih</p>
+      <button onclick="bukaTentangAplikasi()" class="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-full transition">
+        <i class="fa-solid fa-circle-info"></i> Tentang & Benefit Aplikasi
+      </button>
+    </div>
+
+    <div class="flex bg-slate-100 p-1 rounded-xl mb-5 text-sm font-semibold">
+      <button id="btnModeLogin" onclick="switchAuth('login')" class="flex-1 py-2 rounded-lg bg-white text-red-600 shadow-sm">Masuk</button>
+      <button id="btnModeReg" onclick="switchAuth('reg')" class="flex-1 py-2 rounded-lg text-slate-600">Daftar KDKMP</button>
+    </div>
+
+    <form id="formLogin" onsubmit="handleLogin(event)" class="space-y-4">
+      <div>
+        <label class="text-xs font-semibold text-slate-600">Email</label>
+        <input id="loginEmail" type="email" required placeholder="email@koperasi.id" class="w-full mt-1 px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-red-500 outline-none text-sm" />
       </div>
-      <form id="formLogin" onsubmit="handleLogin(event)" class="space-y-3">
-        <input type="email" id="loginEmail" required placeholder="Email" class="w-full border border-slate-200 rounded-xl p-3 text-sm" />
-        <input type="password" id="loginPass" required placeholder="Password" class="w-full border border-slate-200 rounded-xl p-3 text-sm" />
-        <button type="submit" id="btnLogin" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl text-sm shadow-md flex items-center justify-center gap-2"><span>Masuk</span></button>
-      </form>
-      <form id="formRegister" onsubmit="handleRegister(event)" class="space-y-3 hidden">
-        <input type="text" id="regKdkmp" required placeholder="Nama KDKMP" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm" />
-        <input type="text" id="regManajer" required placeholder="Nama Manajer" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm" />
-        <input type="tel" id="regWa" required placeholder="No. WhatsApp (0812...)" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm" />
-        <input type="email" id="regEmail" required placeholder="Email" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm" />
-        <input type="password" id="regPass" required minlength="6" placeholder="Password (min. 6 karakter)" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm" />
-        <button type="submit" id="btnReg" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl text-sm shadow-md">Daftar KDKMP Baru</button>
-      </form>
+      <div>
+        <label class="text-xs font-semibold text-slate-600">Password</label>
+        <input id="loginPass" type="password" required placeholder="••••••••" class="w-full mt-1 px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-red-500 outline-none text-sm" />
+      </div>
+      <button id="btnSubmitLogin" type="submit" class="w-full py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow-lg shadow-red-200 transition">
+        Masuk Sekarang
+      </button>
+    </form>
+
+    <form id="formReg" onsubmit="handleRegister(event)" class="space-y-3 hidden">
+      <div>
+        <label class="text-xs font-semibold text-slate-600">Nama KDKMP / Koperasi</label>
+        <input id="regKdkmp" type="text" required placeholder="Contoh: KDKMP Sukamaju" class="w-full mt-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-600">Nama Lengkap Manajer</label>
+        <input id="regManajer" type="text" required placeholder="Nama Ketua / Manajer" class="w-full mt-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-600">No. WhatsApp Aktif</label>
+        <input id="regWa" type="tel" required placeholder="0812xxxxxxxx" class="w-full mt-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-600">Email Login</label>
+        <input id="regEmail" type="email" required placeholder="manajer@kdkmp.id" class="w-full mt-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-slate-600">Password (min. 6 karakter)</label>
+        <input id="regPass" type="password" required minlength="6" placeholder="••••••••" class="w-full mt-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+      </div>
+      <button id="btnSubmitReg" type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-black text-white font-bold text-sm transition">
+        Daftar & Ajukan Aktivasi
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ==================== SCREEN PENDING ==================== -->
+<div id="screenPending" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-50">
+  <div class="max-w-md w-full bg-white rounded-3xl shadow-lg p-7 text-center border border-amber-200">
+    <div class="w-16 h-16 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto mb-4">
+      <i class="fa-solid fa-clock"></i>
+    </div>
+    <h2 class="text-xl font-extrabold text-slate-900">Menunggu Persetujuan (ACC)</h2>
+    <p class="text-sm text-slate-600 mt-2">Akun KDKMP Anda sedang ditinjau oleh Super Admin. Setelah disetujui, notifikasi akan dikirim ke Email & WhatsApp Anda.</p>
+    <div class="mt-6 flex gap-3">
+      <button onclick="muatApp()" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white font-bold text-sm">Cek Status</button>
+      <button onclick="handleLogout()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Keluar</button>
     </div>
   </div>
+</div>
 
-  <!-- PENDING ACC SCREEN -->
-  <div id="pendingScreen" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-100">
-    <div class="bg-white max-w-md w-full rounded-2xl shadow-lg p-6 text-center space-y-4">
-      <div class="w-16 h-16 mx-auto rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl"><i class="fa-solid fa-hourglass-half"></i></div>
-      <h2 class="font-extrabold text-lg text-slate-900">Menunggu Persetujuan Super Admin</h2>
-      <p id="pendingInfo" class="text-xs text-slate-500 leading-relaxed"></p>
-      <div class="bg-slate-50 p-3 rounded-xl text-xs text-slate-600 text-left">
-        <p><i class="fa-solid fa-lock text-amber-500 mr-1.5"></i>Fitur Kasir, AI Scan, Stok, Warga & PDF terkunci sampai akun Anda di-ACC.</p>
+<!-- ==================== SCREEN MAIN APP ==================== -->
+<div id="screenApp" class="hidden min-h-screen">
+  <header class="bg-red-600 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="bg-white text-red-600 text-[10px] font-extrabold px-2 py-0.5 rounded-md">KDKMP</span>
+          <h1 id="hdrKdkmp" class="font-extrabold text-base md:text-lg truncate">Koperasi Merah Putih</h1>
+        </div>
+        <p id="hdrUser" class="text-xs text-red-100 truncate">Memuat...</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="wrapKreditBadge" class="hidden items-center gap-1.5 bg-red-700/80 px-2.5 py-1 rounded-xl text-xs font-bold border border-red-400/40">
+          <i class="fa-solid fa-bolt text-amber-300"></i>
+          <span id="hdrKredit">0</span>
+          <button id="btnTopUpHeader" onclick="bukaModalTopUp()" class="hidden ml-1 bg-amber-400 hover:bg-amber-300 text-slate-900 px-2 py-0.5 rounded-lg text-[11px] font-extrabold">
+            + Top Up
+          </button>
+        </div>
+        <button onclick="bukaTentangAplikasi()" title="Tentang Aplikasi" class="bg-red-700 hover:bg-red-800 w-8 h-8 rounded-xl flex items-center justify-center text-xs">
+          <i class="fa-solid fa-circle-info"></i>
+        </button>
+        <button onclick="handleLogout()" class="bg-red-700 hover:bg-red-800 px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5">
+          <i class="fa-solid fa-right-from-bracket"></i> <span class="hidden sm:inline">Keluar</span>
+        </button>
+      </div>
+    </div>
+
+    <nav id="desktopNav" class="hidden md:flex max-w-6xl mx-auto px-4 gap-2 pb-2 text-xs font-semibold">
+      <button onclick="bukaTab('dash')" data-tab="dash" class="tab-desk px-3 py-1.5 rounded-lg bg-white text-red-600">Dashboard</button>
+      <button onclick="bukaTab('kasir')" data-tab="kasir" class="tab-desk px-3 py-1.5 rounded-lg text-red-100 hover:bg-red-700">Kasir & AI</button>
+      <button onclick="bukaTab('warga')" data-tab="warga" class="tab-desk px-3 py-1.5 rounded-lg text-red-100 hover:bg-red-700">Data Warga</button>
+      <button onclick="bukaTab('stok')" data-tab="stok" class="tab-desk px-3 py-1.5 rounded-lg text-red-100 hover:bg-red-700">Stok & Kuota</button>
+      <button onclick="bukaTab('laporan')" data-tab="laporan" class="tab-desk px-3 py-1.5 rounded-lg text-red-100 hover:bg-red-700">Laporan & Tim</button>
+      <button id="deskNavMaster" onclick="bukaTab('master')" data-tab="master" class="hidden tab-desk px-3 py-1.5 rounded-lg text-red-100 hover:bg-red-700">Super Admin</button>
+    </nav>
+  </header>
+
+  <main class="max-w-6xl mx-auto p-4 space-y-5">
+
+    <!-- TAB DASHBOARD -->
+    <section id="tab-dash" class="tab-pane active space-y-4">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+          <p class="text-xs text-slate-500 font-medium">Omzet Hari Ini</p>
+          <p id="kpiOmzetHari" class="text-lg md:text-xl font-extrabold text-slate-900 mt-1">Rp 0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+          <p class="text-xs text-slate-500 font-medium">Transaksi Hari Ini</p>
+          <p id="kpiTrxHari" class="text-lg md:text-xl font-extrabold text-red-600 mt-1">0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+          <p class="text-xs text-slate-500 font-medium">Omzet Bulan Ini</p>
+          <p id="kpiOmzetBulan" class="text-lg md:text-xl font-extrabold text-emerald-600 mt-1">Rp 0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+          <p class="text-xs text-slate-500 font-medium">Total Warga Terdata</p>
+          <p id="kpiWarga" class="text-lg md:text-xl font-extrabold text-slate-900 mt-1">0</p>
+        </div>
+      </div>
+
+      <div id="boxTopUpManajer" class="hidden bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-amber-900 text-sm flex items-center gap-1.5">
+              <i class="fa-solid fa-bolt text-amber-500"></i> Saldo Kredit Scan AI: <span id="dashKreditAI" class="text-red-600 font-extrabold">0</span>
+            </h3>
+            <p class="text-xs text-amber-800 mt-0.5">Kasir manual, stok, kuota & PDF tetap gratis. Top up kredit hanya untuk fitur Scan KTP/KK otomatis AI.</p>
+          </div>
+          <button onclick="bukaModalTopUp()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-sm">
+            <i class="fa-solid fa-wallet mr-1"></i> Top Up Kredit AI
+          </button>
+        </div>
+        <div id="listRiwayatTopUpManajer" class="mt-3 space-y-1.5"></div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+          <h3 class="font-bold text-sm text-slate-800 mb-3"><i class="fa-solid fa-chart-column text-red-600 mr-1.5"></i>Penjualan 7 Hari Terakhir</h3>
+          <div id="chart7Hari" class="flex items-end gap-2 h-36 pt-4"></div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+          <h3 class="font-bold text-sm text-slate-800 mb-3"><i class="fa-solid fa-triangle-exclamation text-amber-500 mr-1.5"></i>Peringatan Stok Menipis (&le; 15)</h3>
+          <div id="listStokMenipis" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB KASIR & AI -->
+    <section id="tab-kasir" class="tab-pane space-y-4">
+      <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-extrabold text-base text-slate-900"><i class="fa-solid fa-camera text-red-600 mr-1.5"></i>Scan KTP & KK Otomatis (AI)</h2>
+            <p class="text-xs text-slate-500">Pilih Kamera atau Galeri HP, AI mengisi NIK, Nama, dan No. KK otomatis (1 Kredit AI).</p>
+          </div>
+          <button onclick="resetFormKasir()" class="text-xs font-semibold text-slate-500 hover:text-red-600">Reset</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="border-2 border-dashed border-slate-200 rounded-2xl p-3 bg-slate-50 text-center space-y-2">
+            <div id="prevKtp" class="text-xs text-slate-500 py-1">
+              <i class="fa-solid fa-id-card text-2xl text-red-500 mb-1 block"></i>
+              Foto <b>KTP</b>
+            </div>
+            <div class="flex gap-2 justify-center">
+              <label class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-[11px] font-bold cursor-pointer">
+                <i class="fa-solid fa-camera mr-1"></i>Kamera
+                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="previewFoto(this, 'ktp')" />
+              </label>
+              <label class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer">
+                <i class="fa-solid fa-images mr-1"></i>Galeri
+                <input type="file" accept="image/*" class="hidden" onchange="previewFoto(this, 'ktp')" />
+              </label>
+            </div>
+          </div>
+
+          <div class="border-2 border-dashed border-slate-200 rounded-2xl p-3 bg-slate-50 text-center space-y-2">
+            <div id="prevKk" class="text-xs text-slate-500 py-1">
+              <i class="fa-solid fa-users-rectangle text-2xl text-red-500 mb-1 block"></i>
+              Foto <b>Kartu Keluarga (KK)</b>
+            </div>
+            <div class="flex gap-2 justify-center">
+              <label class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-[11px] font-bold cursor-pointer">
+                <i class="fa-solid fa-camera mr-1"></i>Kamera
+                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="previewFoto(this, 'kk')" />
+              </label>
+              <label class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer">
+                <i class="fa-solid fa-images mr-1"></i>Galeri
+                <input type="file" accept="image/*" class="hidden" onchange="previewFoto(this, 'kk')" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="aiCatatan" type="text" placeholder="Catatan pesanan opsional (misal: Gas 1, Beras 2)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+          <button id="btnProsesAI" onclick="jalankanScanAI()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white font-bold text-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> Proses Scan AI (1 Kredit)
+          </button>
+        </div>
+      </div>
+
+      <form onsubmit="simpanTransaksiKasir(event)" class="bg-white p-4 md:p-5 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+        <h3 class="font-extrabold text-base text-slate-900">Data Pembeli & Transaksi (Input Manual Gratis)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label class="text-xs font-semibold text-slate-600">NIK (16 Digit)</label>
+            <input id="trxNik" type="text" oninput="cariPelangganOtomatis()" placeholder="32xxxxxxxxxxxxxx" class="w-full mt-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">No. KK (16 Digit)</label>
+            <input id="trxKk" type="text" oninput="cariPelangganOtomatis()" placeholder="32xxxxxxxxxxxxxx" class="w-full mt-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Nama Lengkap</label>
+            <input id="trxNama" type="text" required placeholder="Nama warga" class="w-full mt-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Kategori Pembeli</label>
+            <select id="trxKategori" class="w-full mt-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+              <option value="Rumah Tangga">Rumah Tangga</option>
+              <option value="Usaha Mikro">Usaha Mikro</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">No. HP</label>
+            <input id="trxHp" type="text" placeholder="08xxxxxxxx" class="w-full mt-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Alamat</label>
+            <input id="trxAlamat" type="text" placeholder="RT/RW / Dusun" class="w-full mt-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+          <div class="md:col-span-2">
+            <label class="text-xs font-semibold text-slate-600">Pilih Barang</label>
+            <select id="trxBarang" required onchange="hitungTotalKasir()" class="w-full mt-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm"></select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Jumlah Beli</label>
+            <input id="trxQty" type="number" min="1" value="1" required oninput="hitungTotalKasir()" class="w-full mt-1 px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+
+        <div id="boxStatusKuota" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <div>
+            <span class="text-xs text-slate-500">Total Bayar:</span>
+            <div id="trxTotalText" class="text-xl font-extrabold text-red-600">Rp 0</div>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="cekKuotaManual()" class="px-4 py-2.5 rounded-xl bg-amber-100 text-amber-800 font-bold text-xs">Cek Kuota</button>
+            <button id="btnSimpanTrx" type="submit" class="px-6 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow-md">
+              <i class="fa-solid fa-check mr-1"></i> Simpan Transaksi
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- TAB WARGA -->
+    <section id="tab-warga" class="tab-pane space-y-4">
+      <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-wrap gap-3 items-center justify-between">
+        <input id="cariWargaInput" type="text" oninput="renderWarga()" placeholder="Cari NIK, No. KK, atau Nama warga..." class="flex-1 min-w-[200px] px-4 py-2 rounded-xl border border-slate-200 text-sm" />
+        <button onclick="modalPelanggan()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold">+ Tambah Warga</button>
+      </div>
+      <div id="listWarga" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
+
+    <!-- TAB STOK & KUOTA -->
+    <section id="tab-stok" class="tab-pane space-y-4">
+      <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-base">Daftar Stok Barang</h3>
+          <button id="btnTambahBarang" onclick="modalBarang()" class="hidden px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">+ Tambah Barang</button>
+        </div>
+        <div id="listStok" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-base">Aturan Kuota Pembelian</h3>
+          <button id="btnTambahKuota" onclick="modalKuota()" class="hidden px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">+ Atur Kuota</button>
+        </div>
+        <div id="listKuota" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- TAB LAPORAN & TIM -->
+    <section id="tab-laporan" class="tab-pane space-y-4">
+      <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="font-extrabold text-base">Laporan Penjualan (PDF)</h3>
+          <p class="text-xs text-slate-500">Unduh laporan resmi format PDF untuk arsip koperasi.</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="downloadPDF('hari')" class="px-3 py-2 rounded-xl bg-red-50 text-red-700 text-xs font-bold">PDF Hari Ini</button>
+          <button onclick="downloadPDF('bulan')" class="px-3 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">PDF Bulan Ini</button>
+          <button onclick="downloadPDF('semua')" class="px-3 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">Semua</button>
+        </div>
+      </div>
+
+      <div id="boxTimKasir" class="hidden bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-extrabold text-base">Tim Kasir KDKMP</h3>
+          <button onclick="modalTambahKasir()" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">+ Tambah Kasir</button>
+        </div>
+        <div id="listKasir" class="space-y-2"></div>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+        <h3 class="font-extrabold text-base">Riwayat Transaksi Terakhir</h3>
+        <div id="listPenjualan" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB SUPER ADMIN -->
+    <section id="tab-master" class="tab-pane space-y-4">
+      <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-extrabold text-base text-slate-900"><i class="fa-solid fa-crown text-red-600 mr-1.5"></i>Manajemen Akun KDKMP & Kredit AI</h2>
+          <p class="text-xs text-slate-500">ACC pendaftar baru, ACC Top Up Kredit AI, dan kelola semua akun manajer.</p>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="muatApp()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+            <i class="fa-solid fa-rotate mr-1"></i> Refresh
+          </button>
+          <button onclick="modalManajerAdmin()" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">+ Tambah Manajer</button>
+        </div>
+      </div>
+
+      <div id="boxPendingTopUp" class="hidden bg-amber-50 border border-amber-200 p-4 rounded-2xl space-y-3">
+        <h3 class="font-extrabold text-sm text-amber-900"><i class="fa-solid fa-coins mr-1.5"></i>Permintaan Top Up Kredit AI (Pending)</h3>
+        <div id="listPendingTopUp" class="space-y-2"></div>
+      </div>
+
+      <div id="boxPendingMaster" class="hidden bg-red-50 border border-red-200 p-4 rounded-2xl space-y-3">
+        <h3 class="font-extrabold text-sm text-red-900"><i class="fa-solid fa-user-clock mr-1.5"></i>Pendaftar Manajer Menunggu Persetujuan (ACC)</h3>
+        <div id="listPendingMaster" class="space-y-2"></div>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+        <h3 class="text-xs font-extrabold text-slate-500 uppercase tracking-wider">Semua Akun Terdaftar</h3>
+        <div id="listMasterUsers" class="space-y-2"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav id="mobileNav" class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex justify-around py-2 z-30 text-[11px] text-slate-500">
+    <button onclick="bukaTab('dash')" data-tab="dash" class="nav-btn active flex flex-col items-center gap-0.5"><i class="fa-solid fa-house text-base"></i><span>Beranda</span></button>
+    <button onclick="bukaTab('kasir')" data-tab="kasir" class="nav-btn flex flex-col items-center gap-0.5"><i class="fa-solid fa-cash-register text-base"></i><span>Kasir</span></button>
+    <button onclick="bukaTab('warga')" data-tab="warga" class="nav-btn flex flex-col items-center gap-0.5"><i class="fa-solid fa-users text-base"></i><span>Warga</span></button>
+    <button onclick="bukaTab('stok')" data-tab="stok" class="nav-btn flex flex-col items-center gap-0.5"><i class="fa-solid fa-boxes-stacked text-base"></i><span>Stok</span></button>
+    <button onclick="bukaTab('laporan')" data-tab="laporan" class="nav-btn flex flex-col items-center gap-0.5"><i class="fa-solid fa-file-pdf text-base"></i><span>Laporan</span></button>
+    <button id="mobNavMaster" onclick="bukaTab('master')" data-tab="master" class="hidden nav-btn flex flex-col items-center gap-0.5"><i class="fa-solid fa-crown text-base"></i><span>Admin</span></button>
+  </nav>
+</div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbzYWr5Ilvp1vsSLASGAT_RiGFnZKgWBM6Kc-2vIx0sznRZ48FUE_6ucez-PK7-USqaT/exec'; // <-- Ganti dengan URL /exec Apps Script Anda
+
+const SwalModern = Swal.mixin({
+  customClass: {
+    popup: 'modern-popup',
+    title: 'modern-title',
+    htmlContainer: 'modern-html',
+    confirmButton: 'px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-sm mx-1 transition',
+    cancelButton: 'px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs mx-1 transition'
+  },
+  buttonsStyling: false
+});
+
+let STATE = {
+  user: null,
+  stok: [],
+  aturanKuota: [],
+  pelanggan: [],
+  penjualan: [],
+  kasirList: [],
+  masterUsers: [],
+  riwayatTopUp: [],
+  paymentInfo: null,
+  paketTopUp: [],
+  fotoKtp: '',
+  fotoKk: '',
+  wargaFotoKtp: '',
+  wargaFotoKk: ''
+};
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+function rp(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
+
+function compressImageFile(file, callback) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const maxW = 1200;
+      const scale = img.width > maxW ? maxW / img.width : 1;
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      callback(canvas.toDataURL('image/jpeg', 0.78));
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function api(action, payload = {}) {
+  const token = localStorage.getItem('kdkmp_token') || '';
+  if (typeof google !== 'undefined' && google.script && google.script.run && API_URL.includes('URL_WEB_APP')) {
+    return new Promise((res, rej) => {
+      google.script.run
+        .withSuccessHandler(r => res(r))
+        .withFailureHandler(e => rej(new Error(e.message)))
+        [action](action === 'login' || action === 'register' ? payload : token, payload);
+    });
+  }
+  const resp = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action, token, payload })
+  });
+  const json = await resp.json();
+  if (!json.ok) throw new Error(json.error || 'Terjadi kesalahan server.');
+  return json.data;
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  if (localStorage.getItem('kdkmp_token')) muatApp();
+});
+
+function switchAuth(mode) {
+  document.getElementById('formLogin').classList.toggle('hidden', mode !== 'login');
+  document.getElementById('formReg').classList.toggle('hidden', mode !== 'reg');
+  document.getElementById('btnModeLogin').className = mode === 'login' ? 'flex-1 py-2 rounded-lg bg-white text-red-600 shadow-sm' : 'flex-1 py-2 rounded-lg text-slate-600';
+  document.getElementById('btnModeReg').className = mode === 'reg' ? 'flex-1 py-2 rounded-lg bg-white text-red-600 shadow-sm' : 'flex-1 py-2 rounded-lg text-slate-600';
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btnSubmitLogin');
+  btn.disabled = true; btn.innerText = 'Memeriksa...';
+  try {
+    const res = await api('login', {
+      email: document.getElementById('loginEmail').value,
+      password: document.getElementById('loginPass').value
+    });
+    localStorage.setItem('kdkmp_token', res.token);
+    await muatApp();
+  } catch (err) {
+    SwalModern.fire('Gagal Masuk', err.message, 'error');
+  } finally {
+    btn.disabled = false; btn.innerText = 'Masuk Sekarang';
+  }
+}
+
+async function handleRegister(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btnSubmitReg');
+  btn.disabled = true; btn.innerText = 'Mengirim...';
+  try {
+    const res = await api('register', {
+      namaKdkmp: document.getElementById('regKdkmp').value,
+      namaManajer: document.getElementById('regManajer').value,
+      noWa: document.getElementById('regWa').value,
+      email: document.getElementById('regEmail').value,
+      password: document.getElementById('regPass').value
+    });
+    SwalModern.fire('Berhasil Daftar', res.message, 'success');
+    switchAuth('login');
+  } catch (err) {
+    SwalModern.fire('Gagal Daftar', err.message, 'error');
+  } finally {
+    btn.disabled = false; btn.innerText = 'Daftar & Ajukan Aktivasi';
+  }
+}
+
+async function handleLogout() {
+  try { await api('logout'); } catch (_) {}
+  localStorage.removeItem('kdkmp_token');
+  location.reload();
+}
+
+async function muatApp() {
+  try {
+    const data = await api('getInitialData');
+    STATE.user = data.user;
+
+    document.getElementById('screenAuth').classList.add('hidden');
+    if (data.pendingApproval) {
+      document.getElementById('screenApp').classList.add('hidden');
+      document.getElementById('screenPending').classList.remove('hidden');
+      return;
+    }
+
+    document.getElementById('screenPending').classList.add('hidden');
+    document.getElementById('screenApp').classList.remove('hidden');
+
+    document.getElementById('hdrKdkmp').innerText = data.user.namaKdkmp;
+    document.getElementById('hdrUser').innerText = `${data.user.nama} • ${data.user.role}`;
+
+    const isSuper = data.user.role === 'Super Admin';
+    const isManajer = data.user.role === 'Manajer';
+
+    document.getElementById('deskNavMaster').classList.toggle('hidden', !isSuper);
+    document.getElementById('mobNavMaster').classList.toggle('hidden', !isSuper);
+    document.getElementById('wrapKreditBadge').classList.toggle('hidden', isSuper);
+    document.getElementById('wrapKreditBadge').classList.toggle('flex', !isSuper);
+    document.getElementById('btnTopUpHeader').classList.toggle('hidden', !isManajer);
+    document.getElementById('boxTopUpManajer').classList.toggle('hidden', !isManajer);
+    document.getElementById('boxTimKasir').classList.toggle('hidden', !isManajer);
+    document.getElementById('btnTambahBarang').classList.toggle('hidden', !isManajer);
+    document.getElementById('btnTambahKuota').classList.toggle('hidden', !isManajer);
+
+    if (isSuper) {
+      STATE.masterUsers = data.masterUsers || [];
+      STATE.riwayatTopUp = data.riwayatTopUp || [];
+      renderMaster();
+      bukaTab('master');
+    } else {
+      STATE.stok = data.stok || [];
+      STATE.aturanKuota = data.aturanKuota || [];
+      STATE.pelanggan = data.pelanggan || [];
+      STATE.penjualan = data.penjualan || [];
+      STATE.kasirList = data.kasirList || [];
+      STATE.riwayatTopUp = data.riwayatTopUp || [];
+      STATE.paymentInfo = data.paymentInfo || null;
+      STATE.paketTopUp = data.paketTopUp || [];
+
+      document.getElementById('hdrKredit').innerText = data.kreditAI ?? 0;
+      document.getElementById('dashKreditAI').innerText = data.kreditAI ?? 0;
+
+      renderDashboard();
+      renderKasirDropdown();
+      renderWarga();
+      renderStokKuota();
+      renderLaporanTim();
+      bukaTab('dash');
+    }
+  } catch (err) {
+    if (/AUTH_REQUIRED|illegal|openById|Database KDKMP/i.test(err.message)) {
+      localStorage.removeItem('kdkmp_token');
+      location.reload();
+    } else {
+      SwalModern.fire('Error', err.message, 'error');
+    }
+  }
+}
+
+function bukaTab(tab) {
+  document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelectorAll('.tab-desk').forEach(b => {
+    b.className = b.dataset.tab === tab
+      ? 'tab-desk px-3 py-1.5 rounded-lg bg-white text-red-600'
+      : 'tab-desk px-3 py-1.5 rounded-lg text-red-100 hover:bg-red-700';
+  });
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+}
+
+// ==================== TENTANG & BENEFIT APLIKASI ====================
+
+function bukaTentangAplikasi() {
+  SwalModern.fire({
+    title: 'Tentang KDKMP POS',
+    width: 580,
+    html: `
+      <div class="space-y-3 text-xs sm:text-sm text-slate-600 leading-relaxed">
+        <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100">
+          <div class="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0"><i class="fa-solid fa-store"></i></div>
+          <div>
+            <div class="font-bold text-slate-900 text-sm">Koperasi Desa/Kelurahan Merah Putih</div>
+            <div class="text-xs text-slate-500">Sistem Kasir, Kuota NIK/KK & Scan AI Terintegrasi</div>
+          </div>
+        </div>
+        <div class="bg-red-50/70 border border-red-100 rounded-2xl p-3.5 space-y-2">
+          <div class="font-bold text-red-800 text-xs uppercase tracking-wide"><i class="fa-solid fa-sparkles mr-1"></i> Benefit Utama</div>
+          <ul class="space-y-1.5 text-xs text-slate-700">
+            <li class="flex gap-2"><i class="fa-solid fa-check-circle text-red-600 mt-0.5"></i><span><b>Anti-Dobel Kuota NIK & No. KK:</b> Otomatis memblokir pembelian melebihi batas kuota per periode.</span></li>
+            <li class="flex gap-2"><i class="fa-solid fa-check-circle text-red-600 mt-0.5"></i><span><b>Scan KTP & KK AI (3 Detik):</b> Foto KTP/KK otomatis mengisi NIK, Nama, dan No. KK.</span></li>
+            <li class="flex gap-2"><i class="fa-solid fa-check-circle text-red-600 mt-0.5"></i><span><b>Data Terisolasi & Privasi Terjaga:</b> Setiap KDKMP punya database & folder foto KTP/KK sendiri tanpa minta izin Drive.</span></li>
+            <li class="flex gap-2"><i class="fa-solid fa-check-circle text-red-600 mt-0.5"></i><span><b>Fitur Dasar Gratis Selamanya:</b> Input manual, stok, kuota, data warga, tim kasir & PDF 100% gratis.</span></li>
+          </ul>
+        </div>
+      </div>`,
+    confirmButtonText: 'Mengerti'
+  });
+}
+
+// ==================== TOP UP KREDIT AI (MANAJER) ====================
+
+function bukaModalTopUp() {
+  const pay = STATE.paymentInfo || { bank: 'SeaBank', norek: '901058565057', atasNama: 'Admin KDKMP POS' };
+  const pakets = STATE.paketTopUp.length ? STATE.paketTopUp : [
+    { kode: 'HEMAT', nama: 'Paket Hemat', kredit: 100, harga: 25000 },
+    { kode: 'LARIS', nama: 'Paket Laris', kredit: 300, harga: 60000 },
+    { kode: 'KOPERASI', nama: 'Paket Koperasi', kredit: 1000, harga: 150000 }
+  ];
+
+  const optsHtml = pakets.map((pk, idx) => `
+    <label class="flex items-center justify-between p-3 rounded-2xl border ${idx === 1 ? 'border-red-500 bg-red-50/50' : 'border-slate-200 hover:bg-slate-50'} cursor-pointer transition">
+      <div class="flex items-center gap-2.5">
+        <input type="radio" name="pilihPaketTopUp" value="${pk.kode}" ${idx === 1 ? 'checked' : ''} class="accent-red-600" />
+        <div>
+          <div class="font-bold text-slate-900 text-xs sm:text-sm">${esc(pk.nama)} (${pk.kredit} Kredit)</div>
+          <div class="text-[11px] text-slate-500">Rp ${Math.round(pk.harga / pk.kredit)} / scan AI</div>
+        </div>
+      </div>
+      <div class="font-extrabold text-red-600 text-sm">${rp(pk.harga)}</div>
+    </label>`).join('');
+
+  SwalModern.fire({
+    title: 'Top Up Kredit Scan AI',
+    html: `
+      <div class="space-y-3 text-xs">
+        <div class="bg-slate-900 text-white p-3.5 rounded-2xl space-y-1">
+          <div class="text-[11px] text-slate-300">Transfer ke Rekening Resmi:</div>
+          <div class="font-extrabold text-sm text-amber-300">${esc(pay.bank)} • ${esc(pay.norek)}</div>
+          <div class="flex items-center justify-between pt-0.5">
+            <span>a.n. ${esc(pay.atasNama)}</span>
+            <button type="button" onclick="navigator.clipboard.writeText('${esc(pay.norek)}');this.innerText='Tersalin!'" class="bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-lg text-[11px] font-bold">Salin No. Rek</button>
+          </div>
+        </div>
+        <div class="space-y-2">${optsHtml}</div>
+        <div>
+          <label class="m-label">Nama Pengirim / Catatan Transfer</label>
+          <input id="swTopUpCat" class="m-input" placeholder="Contoh: Transfer a.n. Budi (SeaBank)" />
+        </div>
+      </div>`,
+    showCancelButton: true,
+    confirmButtonText: 'Ajukan Top Up',
+    cancelButtonText: 'Batal',
+    preConfirm: () => {
+      const kodePaket = document.querySelector('input[name="pilihPaketTopUp"]:checked')?.value;
+      const catatan = document.getElementById('swTopUpCat').value.trim();
+      if (!catatan) return Swal.showValidationMessage('Isi nama pengirim / catatan transfer.');
+      return { kodePaket, catatan };
+    }
+  }).then(async r => {
+    if (!r.isConfirmed) return;
+    try {
+      const res = await api('ajukanTopUp', r.value);
+      SwalModern.fire('Pengajuan Terkirim', res.message, 'success');
+      muatApp();
+    } catch (e) { SwalModern.fire('Gagal', e.message, 'error'); }
+  });
+}
+
+// ==================== PREVIEW FOTO KTP / KK AMAN ====================
+
+async function lihatFotoAman(urlOrId, judul) {
+  if (!urlOrId) return SwalModern.fire('Info', 'Foto belum tersedia.', 'info');
+  SwalModern.fire({ title: 'Memuat ' + judul + '...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+  try {
+    const res = await api('getFotoDokumen', { url: urlOrId });
+    SwalModern.fire({
+      title: judul,
+      html: `<img src="${res.dataUrl}" alt="${esc(judul)}" class="w-full max-h-[65vh] object-contain rounded-2xl border border-slate-100 bg-slate-50" />`,
+      confirmButtonText: 'Tutup'
+    });
+  } catch (err) {
+    SwalModern.fire('Gagal Membuka Foto', err.message, 'error');
+  }
+}
+
+// ==================== DASHBOARD ====================
+
+function renderDashboard() {
+  const now = new Date();
+  const todayStr = now.toLocaleDateString('id-ID');
+  const m = now.getMonth(), y = now.getFullYear();
+
+  let omzetHari = 0, trxHari = 0, omzetBulan = 0;
+  const hariMap = {};
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now.getTime() - i * 86400000);
+    hariMap[d.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit' })] = 0;
+  }
+
+  STATE.penjualan.forEach(p => {
+    const d = new Date(p.tanggalRaw);
+    if (d.toLocaleDateString('id-ID') === todayStr) { omzetHari += p.totalHarga; trxHari++; }
+    if (d.getMonth() === m && d.getFullYear() === y) omzetBulan += p.totalHarga;
+    const key = d.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit' });
+    if (hariMap[key] !== undefined) hariMap[key] += p.totalHarga;
+  });
+
+  document.getElementById('kpiOmzetHari').innerText = rp(omzetHari);
+  document.getElementById('kpiTrxHari').innerText = trxHari;
+  document.getElementById('kpiOmzetBulan').innerText = rp(omzetBulan);
+  document.getElementById('kpiWarga').innerText = STATE.pelanggan.length;
+
+  const maxVal = Math.max(1, ...Object.values(hariMap));
+  document.getElementById('chart7Hari').innerHTML = Object.entries(hariMap).map(([tgl, val]) => {
+    const h = Math.max(6, Math.round((val / maxVal) * 100));
+    return `<div class="flex-1 flex flex-col items-center justify-end h-full">
+      <div class="w-full bg-red-500 rounded-t-lg transition-all" style="height:${h}%" title="${rp(val)}"></div>
+      <span class="text-[10px] text-slate-500 mt-1">${tgl}</span>
+    </div>`;
+  }).join('');
+
+  const menipis = STATE.stok.filter(s => s.stok <= 15);
+  document.getElementById('listStokMenipis').innerHTML = menipis.length
+    ? menipis.map(s => `<div class="flex justify-between p-2 rounded-xl bg-amber-50 text-amber-900"><span>${esc(s.nama)}</span><b>${s.stok} ${esc(s.satuan)}</b></div>`).join('')
+    : '<p class="text-slate-400">Semua stok masih aman.</p>';
+
+  const boxTopUp = document.getElementById('listRiwayatTopUpManajer');
+  if (STATE.riwayatTopUp.length) {
+    boxTopUp.innerHTML = '<div class="text-[11px] font-bold text-amber-900 pt-1">Riwayat Top Up Terakhir:</div>' +
+      STATE.riwayatTopUp.slice(0, 3).map(t => {
+        const badge = t.status === 'Disetujui' ? 'bg-emerald-100 text-emerald-700' : (t.status === 'Ditolak' ? 'bg-red-100 text-red-700' : 'bg-amber-200 text-amber-900');
+        return `<div class="flex items-center justify-between bg-white/80 px-3 py-1.5 rounded-xl text-xs">
+          <span><b>${esc(t.paket)}</b> (+${t.kredit} Kredit) • ${esc(t.tanggal)}</span>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge}">${esc(t.status)}</span>
+        </div>`;
+      }).join('');
+  } else {
+    boxTopUp.innerHTML = '';
+  }
+}
+
+// ==================== KASIR & AI ====================
+
+function previewFoto(input, jenis) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  compressImageFile(file, dataUrl => {
+    if (jenis === 'ktp') {
+      STATE.fotoKtp = dataUrl;
+      document.getElementById('prevKtp').innerHTML = `<img src="${dataUrl}" class="max-h-24 mx-auto rounded-lg" />`;
+    } else {
+      STATE.fotoKk = dataUrl;
+      document.getElementById('prevKk').innerHTML = `<img src="${dataUrl}" class="max-h-24 mx-auto rounded-lg" />`;
+    }
+  });
+}
+
+async function jalankanScanAI() {
+  if (!STATE.fotoKtp && !STATE.fotoKk) return SwalModern.fire('Info', 'Upload foto KTP atau KK dulu.', 'info');
+  const btn = document.getElementById('btnProsesAI');
+  btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memproses AI...';
+  try {
+    const res = await api('prosesAI', {
+      fotoKTPBase64: STATE.fotoKtp,
+      fotoKKBase64: STATE.fotoKk,
+      catatanPesanan: document.getElementById('aiCatatan').value
+    });
+    if (res.nik) document.getElementById('trxNik').value = res.nik;
+    if (res.no_kk) document.getElementById('trxKk').value = res.no_kk;
+    if (res.nama) document.getElementById('trxNama').value = res.nama;
+    if (res.alamat) document.getElementById('trxAlamat').value = res.alamat;
+    if (res.no_hp) document.getElementById('trxHp').value = res.no_hp;
+    if (res.kode_barang) document.getElementById('trxBarang').value = res.kode_barang;
+    if (res.qty) document.getElementById('trxQty').value = res.qty;
+
+    document.getElementById('hdrKredit').innerText = res.sisaKreditAI;
+    if (document.getElementById('dashKreditAI')) document.getElementById('dashKreditAI').innerText = res.sisaKreditAI;
+    hitungTotalKasir();
+    SwalModern.fire('Scan Berhasil', `Data terisi otomatis. Sisa Kredit AI: ${res.sisaKreditAI}`, 'success');
+  } catch (err) {
+    SwalModern.fire('Gagal Scan AI', err.message, 'error');
+  } finally {
+    btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> Proses Scan AI (1 Kredit)';
+  }
+}
+
+function renderKasirDropdown() {
+  document.getElementById('trxBarang').innerHTML = STATE.stok.map(b =>
+    `<option value="${esc(b.kode)}" data-harga="${b.harga}">${esc(b.nama)} — ${rp(b.harga)} (Stok: ${b.stok} ${esc(b.satuan)})</option>`
+  ).join('');
+  hitungTotalKasir();
+}
+
+function hitungTotalKasir() {
+  const sel = document.getElementById('trxBarang');
+  const opt = sel.options[sel.selectedIndex];
+  const harga = Number(opt?.dataset?.harga || 0);
+  const qty = Number(document.getElementById('trxQty').value || 0);
+  document.getElementById('trxTotalText').innerText = rp(harga * qty);
+}
+
+function cariPelangganOtomatis() {
+  const nik = document.getElementById('trxNik').value.trim();
+  const kk = document.getElementById('trxKk').value.trim();
+  const found = STATE.pelanggan.find(p => (nik && p.nik === nik) || (kk && p.noKK === kk));
+  if (found) {
+    if (!nik) document.getElementById('trxNik').value = found.nik;
+    if (!kk) document.getElementById('trxKk').value = found.noKK;
+    document.getElementById('trxNama').value = found.nama;
+    document.getElementById('trxAlamat').value = found.alamat;
+    document.getElementById('trxHp').value = found.noHP;
+    document.getElementById('trxKategori').value = found.kategori || 'Rumah Tangga';
+  }
+}
+
+async function cekKuotaManual() {
+  try {
+    const res = await api('cekKuota', {
+      nik: document.getElementById('trxNik').value,
+      noKK: document.getElementById('trxKk').value,
+      kodeBarang: document.getElementById('trxBarang').value,
+      kategori: document.getElementById('trxKategori').value,
+      qty: document.getElementById('trxQty').value
+    });
+    const box = document.getElementById('boxStatusKuota');
+    box.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-700', 'bg-red-50', 'text-red-700');
+    box.classList.add(res.allowed ? 'bg-emerald-50' : 'bg-red-50', res.allowed ? 'text-emerald-700' : 'text-red-700');
+    box.innerText = res.pesan;
+  } catch (err) {
+    SwalModern.fire('Error', err.message, 'error');
+  }
+}
+
+async function simpanTransaksiKasir(e) {
+  e.preventDefault();
+  const btn = document.getElementById('btnSimpanTrx');
+  btn.disabled = true; btn.innerText = 'Menyimpan...';
+  try {
+    const res = await api('simpanTransaksi', {
+      nik: document.getElementById('trxNik').value.trim(),
+      noKK: document.getElementById('trxKk').value.trim(),
+      nama: document.getElementById('trxNama').value.trim(),
+      kategori: document.getElementById('trxKategori').value,
+      noHP: document.getElementById('trxHp').value.trim(),
+      alamat: document.getElementById('trxAlamat').value.trim(),
+      kodeBarang: document.getElementById('trxBarang').value,
+      qty: Number(document.getElementById('trxQty').value),
+      fotoKTPBase64: STATE.fotoKtp,
+      fotoKKBase64: STATE.fotoKk
+    });
+    SwalModern.fire('Transaksi Tersimpan', `ID: ${res.idTrx} • Total: ${rp(res.totalHarga)}`, 'success');
+    resetFormKasir();
+    await muatApp();
+  } catch (err) {
+    SwalModern.fire('Transaksi Ditolak', err.message, 'error');
+  } finally {
+    btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-check mr-1"></i> Simpan Transaksi';
+  }
+}
+
+function resetFormKasir() {
+  ['trxNik','trxKk','trxNama','trxHp','trxAlamat','aiCatatan'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('trxQty').value = 1;
+  STATE.fotoKtp = ''; STATE.fotoKk = '';
+  document.getElementById('prevKtp').innerHTML = '<i class="fa-solid fa-id-card text-2xl text-red-500 mb-1 block"></i>Foto <b>KTP</b>';
+  document.getElementById('prevKk').innerHTML = '<i class="fa-solid fa-users-rectangle text-2xl text-red-500 mb-1 block"></i>Foto <b>Kartu Keluarga (KK)</b>';
+  document.getElementById('boxStatusKuota').classList.add('hidden');
+  hitungTotalKasir();
+}
+
+// ==================== WARGA (DENGAN KAMERA & GALERI KTP/KK) ====================
+
+function previewFotoWarga(input, jenis) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  compressImageFile(file, dataUrl => {
+    if (jenis === 'ktp') {
+      STATE.wargaFotoKtp = dataUrl;
+      const box = document.getElementById('swPrevWargaKtp');
+      if (box) box.innerHTML = `<img src="${dataUrl}" class="h-14 mx-auto rounded-lg object-cover" />`;
+    } else {
+      STATE.wargaFotoKk = dataUrl;
+      const box = document.getElementById('swPrevWargaKk');
+      if (box) box.innerHTML = `<img src="${dataUrl}" class="h-14 mx-auto rounded-lg object-cover" />`;
+    }
+  });
+}
+
+function renderWarga() {
+  const q = (document.getElementById('cariWargaInput').value || '').toLowerCase();
+  const list = STATE.pelanggan.filter(p => !q || p.nama.toLowerCase().includes(q) || p.nik.includes(q) || p.noKK.includes(q));
+  document.getElementById('listWarga').innerHTML = list.length ? list.map(p => `
+    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-2">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div class="font-extrabold text-slate-900 text-sm">${esc(p.nama)}</div>
+          <div class="text-[11px] text-slate-500">NIK: ${esc(p.nik || '-')} • KK: ${esc(p.noKK || '-')}</div>
+        </div>
+        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700">${esc(p.kategori)}</span>
+      </div>
+      <div class="text-xs text-slate-600">${esc(p.alamat || '-')} • ${esc(p.noHP || '-')}</div>
+      <div class="flex flex-wrap gap-1.5 pt-1">
+        ${p.linkKTP ? `<button onclick="lihatFotoAman('${esc(p.linkKTP)}','Foto KTP - ${esc(p.nama)}')" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 text-[11px] font-bold"><i class="fa-solid fa-image mr-1"></i>KTP</button>` : ''}
+        ${p.linkKK ? `<button onclick="lihatFotoAman('${esc(p.linkKK)}','Foto KK - ${esc(p.nama)}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-bold"><i class="fa-solid fa-image mr-1"></i>KK</button>` : ''}
+        <button onclick='modalPelanggan(${JSON.stringify(p)})' class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">Edit</button>
+        ${STATE.user.role === 'Manajer' ? `<button onclick="hapusWarga('${esc(p.nik)}','${esc(p.noKK)}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 text-[11px] font-bold">Hapus</button>` : ''}
+      </div>
+    </div>`).join('') : '<p class="text-xs text-slate-400">Belum ada data warga.</p>';
+}
+
+function modalPelanggan(p = null) {
+  STATE.wargaFotoKtp = '';
+  STATE.wargaFotoKk = '';
+  SwalModern.fire({
+    title: p ? 'Edit Data Warga' : 'Tambah Data Warga',
+    width: 520,
+    html: `
+      <div class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div><label class="m-label">NIK (16 Digit)</label><input id="swNik" class="m-input" placeholder="32xxxxxxxxxxxxxx" value="${esc(p?.nik || '')}"></div>
+          <div><label class="m-label">No. KK (16 Digit)</label><input id="swKk" class="m-input" placeholder="32xxxxxxxxxxxxxx" value="${esc(p?.noKK || '')}"></div>
+        </div>
+        <div><label class="m-label">Nama Lengkap</label><input id="swNama" class="m-input" placeholder="Nama sesuai KTP" value="${esc(p?.nama || '')}"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div><label class="m-label">No. HP / WA</label><input id="swHp" class="m-input" placeholder="08xxxxxxxx" value="${esc(p?.noHP || '')}"></div>
+          <div>
+            <label class="m-label">Kategori</label>
+            <select id="swKat" class="m-input">
+              <option value="Rumah Tangga" ${p?.kategori === 'Rumah Tangga' ? 'selected' : ''}>Rumah Tangga</option>
+              <option value="Usaha Mikro" ${p?.kategori === 'Usaha Mikro' ? 'selected' : ''}>Usaha Mikro</option>
+            </select>
+          </div>
+        </div>
+        <div><label class="m-label">Alamat</label><input id="swAl" class="m-input" placeholder="RT/RW, Desa/Kelurahan" value="${esc(p?.alamat || '')}"></div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <div class="border border-dashed border-slate-200 rounded-2xl p-2.5 bg-slate-50 text-center space-y-2">
+            <div id="swPrevWargaKtp" class="text-[11px] font-bold text-slate-600">
+              <i class="fa-solid fa-id-card text-red-500 text-lg block mb-0.5"></i>
+              ${p?.linkKTP ? 'KTP Tersimpan (Ganti?)' : 'Upload Foto KTP'}
+            </div>
+            <div class="flex gap-1.5 justify-center">
+              <label class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-[10px] font-bold cursor-pointer">
+                <i class="fa-solid fa-camera mr-1"></i>Kamera
+                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="previewFotoWarga(this,'ktp')" />
+              </label>
+              <label class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-[10px] font-bold cursor-pointer">
+                <i class="fa-solid fa-images mr-1"></i>Galeri
+                <input type="file" accept="image/*" class="hidden" onchange="previewFotoWarga(this,'ktp')" />
+              </label>
+            </div>
+          </div>
+
+          <div class="border border-dashed border-slate-200 rounded-2xl p-2.5 bg-slate-50 text-center space-y-2">
+            <div id="swPrevWargaKk" class="text-[11px] font-bold text-slate-600">
+              <i class="fa-solid fa-users-rectangle text-red-500 text-lg block mb-0.5"></i>
+              ${p?.linkKK ? 'KK Tersimpan (Ganti?)' : 'Upload Foto KK'}
+            </div>
+            <div class="flex gap-1.5 justify-center">
+              <label class="px-2.5 py-1 rounded-lg bg-red-600 text-white text-[10px] font-bold cursor-pointer">
+                <i class="fa-solid fa-camera mr-1"></i>Kamera
+                <input type="file" accept="image/*" capture="environment" class="hidden" onchange="previewFotoWarga(this,'kk')" />
+              </label>
+              <label class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 text-[10px] font-bold cursor-pointer">
+                <i class="fa-solid fa-images mr-1"></i>Galeri
+                <input type="file" accept="image/*" class="hidden" onchange="previewFotoWarga(this,'kk')" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>`,
+    showCancelButton: true,
+    confirmButtonText: 'Simpan Warga',
+    cancelButtonText: 'Batal',
+    preConfirm: () => {
+      const nama = document.getElementById('swNama').value.trim();
+      if (!nama) return Swal.showValidationMessage('Nama warga wajib diisi.');
+      return {
+        nikLama: p?.nik || '',
+        nik: document.getElementById('swNik').value.trim(),
+        noKK: document.getElementById('swKk').value.trim(),
+        nama,
+        noHP: document.getElementById('swHp').value.trim(),
+        alamat: document.getElementById('swAl').value.trim(),
+        kategori: document.getElementById('swKat').value,
+        fotoKTPBase64: STATE.wargaFotoKtp,
+        fotoKKBase64: STATE.wargaFotoKk
+      };
+    }
+  }).then(async r => {
+    if (!r.isConfirmed) return;
+    SwalModern.fire({ title: 'Menyimpan Data Warga...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    try {
+      await api('simpanPelanggan', r.value);
+      SwalModern.fire('Tersimpan', 'Data warga & dokumen berhasil disimpan.', 'success');
+      muatApp();
+    } catch (e) { SwalModern.fire('Error', e.message, 'error'); }
+  });
+}
+
+async function hapusWarga(nik, noKK) {
+  const c = await SwalModern.fire({ title: 'Hapus data warga ini?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Ya, Hapus', cancelButtonText: 'Batal' });
+  if (c.isConfirmed) { await api('hapusPelanggan', { nik, noKK }); muatApp(); }
+}
+
+// ==================== STOK, KUOTA, LAPORAN ====================
+
+function renderStokKuota() {
+  const isMgr = STATE.user.role === 'Manajer';
+  document.getElementById('listStok').innerHTML = STATE.stok.map(b => `
+    <div class="p-3.5 rounded-2xl border border-slate-200 flex justify-between items-center">
+      <div>
+        <div class="font-bold text-sm">${esc(b.nama)}</div>
+        <div class="text-xs text-slate-500">${rp(b.harga)} • Stok: <b>${b.stok} ${esc(b.satuan)}</b></div>
+      </div>
+      ${isMgr ? `<div class="flex gap-1">
+        <button onclick='modalBarang(${JSON.stringify(b)})' class="px-2.5 py-1 bg-slate-100 rounded-lg text-xs font-bold">Edit</button>
+        <button onclick="hapusBarangUI('${esc(b.kode)}')" class="px-2.5 py-1 bg-red-50 text-red-600 rounded-lg text-xs font-bold">Hapus</button>
+      </div>` : ''}
+    </div>`).join('');
+
+  document.getElementById('listKuota').innerHTML = STATE.aturanKuota.map(k => `
+    <div class="p-3 rounded-xl bg-slate-50 flex justify-between items-center">
+      <div><b>${esc(k.kode)}</b> (${esc(k.dasar)} • ${esc(k.kategori)}) — Maks <b>${k.maksQty}</b> per <b>${k.periodeHari} hari</b></div>
+      <span class="text-slate-500">${esc(k.ket)}</span>
+    </div>`).join('');
+}
+
+function modalBarang(b = null) {
+  SwalModern.fire({
+    title: b ? 'Edit Barang' : 'Tambah Barang Baru',
+    html: `
+      <div class="space-y-3">
+        <div><label class="m-label">Nama Barang</label><input id="bNama" class="m-input" placeholder="Contoh: Gas LPG 3 Kg" value="${esc(b?.nama || '')}"></div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="m-label">Harga (Rp)</label><input id="bHarga" type="number" class="m-input" placeholder="20000" value="${b?.harga || ''}"></div>
+          <div><label class="m-label">Stok Tersedia</label><input id="bStok" type="number" class="m-input" placeholder="100" value="${b?.stok || ''}"></div>
+        </div>
+        <div><label class="m-label">Satuan</label><input id="bSat" class="m-input" placeholder="Tabung / Pak / Kg" value="${esc(b?.satuan || '')}"></div>
+      </div>`,
+    showCancelButton: true,
+    confirmButtonText: 'Simpan Barang',
+    cancelButtonText: 'Batal',
+    preConfirm: () => ({
+      kode: b?.kode || '',
+      nama: document.getElementById('bNama').value.trim(),
+      harga: Number(document.getElementById('bHarga').value),
+      stok: Number(document.getElementById('bStok').value),
+      satuan: document.getElementById('bSat').value.trim()
+    })
+  }).then(async r => {
+    if (!r.isConfirmed) return;
+    await api(b ? 'editBarang' : 'tambahBarang', r.value);
+    muatApp();
+  });
+}
+
+async function hapusBarangUI(kode) {
+  const c = await SwalModern.fire({ title: 'Hapus barang ini?', icon: 'warning', showCancelButton: true, confirmButtonText: 'Hapus', cancelButtonText: 'Batal' });
+  if (c.isConfirmed) { await api('hapusBarang', { kode }); muatApp(); }
+}
+
+function modalKuota() {
+  const opts = STATE.stok.map(s => `<option value="${esc(s.kode)}">${esc(s.nama)}</option>`).join('');
+  SwalModern.fire({
+    title: 'Atur Kuota Pembelian',
+    html: `
+      <div class="space-y-3">
+        <div><label class="m-label">Pilih Barang</label><select id="kBrg" class="m-input">${opts}</select></div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="m-label">Dasar Kuota</label><select id="kDasar" class="m-input"><option value="NIK">NIK</option><option value="NO_KK">NO_KK</option></select></div>
+          <div><label class="m-label">Kategori</label><select id="kKat" class="m-input"><option value="Semua">Semua</option><option value="Rumah Tangga">Rumah Tangga</option><option value="Usaha Mikro">Usaha Mikro</option></select></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="m-label">Maksimal Qty</label><input id="kMaks" type="number" class="m-input" placeholder="1"></div>
+          <div><label class="m-label">Periode (Hari)</label><input id="kHari" type="number" class="m-input" placeholder="7"></div>
+        </div>
+        <div><label class="m-label">Keterangan</label><input id="kKet" class="m-input" placeholder="Contoh: 1 NIK maks 1 tabung per 7 hari"></div>
+      </div>`,
+    showCancelButton: true,
+    confirmButtonText: 'Simpan Aturan',
+    cancelButtonText: 'Batal',
+    preConfirm: () => ({
+      kodeBarang: document.getElementById('kBrg').value,
+      dasar: document.getElementById('kDasar').value,
+      kategori: document.getElementById('kKat').value,
+      maksQty: Number(document.getElementById('kMaks').value),
+      periodeHari: Number(document.getElementById('kHari').value),
+      ket: document.getElementById('kKet').value.trim()
+    })
+  }).then(async r => {
+    if (!r.isConfirmed) return;
+    await api('simpanAturanKuota', r.value);
+    muatApp();
+  });
+}
+
+function renderLaporanTim() {
+  document.getElementById('listPenjualan').innerHTML = STATE.penjualan.slice(0, 40).map(p => `
+    <div class="p-3 rounded-xl border border-slate-100 flex flex-wrap justify-between items-center gap-2 text-xs">
+      <div>
+        <div class="font-bold text-slate-900">${esc(p.namaPelanggan)} • ${esc(p.namaBarang)} (${p.qty}x)</div>
+        <div class="text-slate-500">${esc(p.tanggal)} • Petugas: ${esc(p.petugas)}</div>
+      </div>
+      <div class="flex items-center gap-2">
+        ${p.linkKTP ? `<button onclick="lihatFotoAman('${esc(p.linkKTP)}','KTP - ${esc(p.namaPelanggan)}')" class="px-2 py-1 rounded bg-blue-50 text-blue-700 font-bold">KTP</button>` : ''}
+        ${p.linkKK ? `<button onclick="lihatFotoAman('${esc(p.linkKK)}','KK - ${esc(p.namaPelanggan)}')" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 font-bold">KK</button>` : ''}
+        <span class="font-extrabold text-red-600">${rp(p.totalHarga)}</span>
+      </div>
+    </div>`).join('') || '<p class="text-xs text-slate-400">Belum ada transaksi.</p>';
+
+  document.getElementById('listKasir').innerHTML = STATE.kasirList.map(k => `
+    <div class="p-3 rounded-xl bg-slate-50 flex justify-between items-center text-xs">
+      <div><b>${esc(k.nama)}</b> (${esc(k.email)})</div>
+      <button onclick="toggleStatusUser('${esc(k.userId)}','${k.status === 'Aktif' ? 'Nonaktif' : 'Aktif'}')" class="px-3 py-1 rounded-lg font-bold ${k.status === 'Aktif' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">${esc(k.status)}</button>
+    </div>`).join('') || '<p class="text-xs text-slate-400">Belum ada kasir.</p>';
+}
+
+function modalTambahKasir() {
+  SwalModern.fire({
+    title: 'Tambah Akun Kasir',
+    html: `
+      <div class="space-y-3">
+        <div><label class="m-label">Nama Kasir</label><input id="ksNama" class="m-input" placeholder="Nama lengkap kasir"></div>
+        <div><label class="m-label">Email Login</label><input id="ksEmail" type="email" class="m-input" placeholder="kasir@kdkmp.id"></div>
+        <div><label class="m-label">Password</label><input id="ksPass" type="password" class="m-input" placeholder="Min. 6 karakter"></div>
+      </div>`,
+    showCancelButton: true,
+    confirmButtonText: 'Buat Akun Kasir',
+    cancelButtonText: 'Batal',
+    preConfirm: () => ({ nama: document.getElementById('ksNama').value.trim(), email: document.getElementById('ksEmail').value.trim(), password: document.getElementById('ksPass').value })
+  }).then(async r => {
+    if (!r.isConfirmed) return;
+    await api('tambahKasir', r.value);
+    muatApp();
+  });
+}
+
+async function toggleStatusUser(userId, status) {
+  await api('ubahStatusUser', { userId, status });
+  muatApp();
+}
+
+async function downloadPDF(periode) {
+  SwalModern.fire({ title: 'Membuat PDF...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+  try {
+    const res = await api('generatePDF', { periode });
+    const a = document.createElement('a');
+    a.href = 'data:application/pdf;base64,' + res.base64;
+    a.download = res.filename;
+    a.click();
+    Swal.close();
+  } catch (e) { SwalModern.fire('Gagal', e.message, 'error'); }
+}
+
+// ==================== SUPER ADMIN ====================
+
+function renderMaster() {
+  const pendingTopUps = STATE.riwayatTopUp.filter(t => t.status === 'Pending');
+  const boxTopUp = document.getElementById('boxPendingTopUp');
+  boxTopUp.classList.toggle('hidden', !pendingTopUps.length);
+  document.getElementById('listPendingTopUp').innerHTML = pendingTopUps.map(t => `
+    <div class="bg-white p-3.5 rounded-xl border border-amber-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div>
+        <div class="font-extrabold text-slate-900">${esc(t.namaKdkmp)} • ${esc(t.paket)} (+${t.kredit} Kredit)</div>
+        <div class="text-slate-600">Nominal: <b>${rp(t.nominal)}</b> • Pengirim: <b>${esc(t.catatan)}</b> • ${esc(t.tanggal)}</div>
       </div>
       <div class="flex gap-2">
-        <button onclick="muatApp()" class="w-1/2 bg-red-600 text-white font-bold py-2.5 rounded-xl text-xs"><i class="fa-solid fa-rotate mr-1"></i> Cek Status ACC</button>
-        <button onclick="handleLogout()" class="w-1/2 bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Keluar</button>
+        <button onclick="prosesTopUp('${esc(t.idTopUp)}','ACC')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">ACC Top Up</button>
+        <button onclick="prosesTopUp('${esc(t.idTopUp)}','TOLAK')" class="px-3 py-1.5 rounded-lg bg-red-100 text-red-700 font-bold">Tolak</button>
       </div>
-    </div>
-  </div>
+    </div>`).join('');
 
-  <!-- SKELETON -->
-  <div id="skeletonScreen" class="hidden min-h-screen bg-slate-50">
-    <div class="bg-red-600 h-16 w-full animate-pulse"></div>
-    <div class="max-w-5xl mx-auto p-4 space-y-4 mt-2">
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 animate-pulse"><div class="h-24 bg-white rounded-2xl"></div><div class="h-24 bg-white rounded-2xl"></div><div class="h-24 bg-white rounded-2xl"></div><div class="h-24 bg-white rounded-2xl"></div></div>
-      <div class="h-48 bg-white rounded-2xl animate-pulse"></div>
-    </div>
-  </div>
-
-  <!-- APP SCREEN -->
-  <div id="appScreen" class="hidden">
-    <header class="bg-red-600 text-white sticky top-0 z-30 shadow-md">
-      <div class="max-w-5xl mx-auto px-4 py-3 flex justify-between items-center">
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="bg-white text-red-600 font-extrabold text-[10px] px-2 py-0.5 rounded-md shrink-0">KDKMP</span>
-            <h1 id="hdrKdkmp" class="font-bold text-sm md:text-base truncate">Koperasi Merah Putih</h1>
-          </div>
-          <p id="hdrUser" class="text-[11px] text-red-100 mt-0.5 truncate"></p>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <span id="badgeKredit" class="hidden bg-white/20 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg"><i class="fa-solid fa-bolt mr-1 text-amber-300"></i><span id="valKredit">0</span> AI</span>
-          <button onclick="handleLogout()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5"><i class="fa-solid fa-right-from-bracket"></i><span class="hidden sm:inline">Keluar</span></button>
-        </div>
+  const pendingUsers = STATE.masterUsers.filter(u => u.role === 'Manajer' && u.status === 'Pending');
+  const boxPending = document.getElementById('boxPendingMaster');
+  boxPending.classList.toggle('hidden', !pendingUsers.length);
+  document.getElementById('listPendingMaster').innerHTML = pendingUsers.map(u => `
+    <div class="bg-white p-3.5 rounded-xl border border-red-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div>
+        <div class="font-extrabold text-slate-900">${esc(u.namaKdkmp)}</div>
+        <div class="text-slate-600">${esc(u.nama)} • ${esc(u.email)} • WA: ${esc(u.noWa || '-')}</div>
       </div>
-
-      <div id="desktopNav" class="hidden md:flex max-w-5xl mx-auto px-4 gap-1 pb-2">
-        <button onclick="bukaTab('dashboard')" class="nav-btn tenant-only px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-red-600 flex items-center gap-1.5" data-tab="dashboard"><i class="fa-solid fa-gauge-high"></i> Dashboard</button>
-        <button onclick="bukaTab('kasir')" class="nav-btn tenant-only px-3 py-1.5 rounded-lg text-xs font-semibold text-red-100 flex items-center gap-1.5" data-tab="kasir"><i class="fa-solid fa-cash-register"></i> Kasir & AI</button>
-        <button onclick="bukaTab('stok')" class="nav-btn tenant-only px-3 py-1.5 rounded-lg text-xs font-semibold text-red-100 flex items-center gap-1.5" data-tab="stok"><i class="fa-solid fa-boxes-stacked"></i> Stok</button>
-        <button onclick="bukaTab('kuota')" class="nav-btn tenant-only px-3 py-1.5 rounded-lg text-xs font-semibold text-red-100 flex items-center gap-1.5" data-tab="kuota"><i class="fa-solid fa-scale-balanced"></i> Kuota</button>
-        <button onclick="bukaTab('pelanggan')" class="nav-btn tenant-only px-3 py-1.5 rounded-lg text-xs font-semibold text-red-100 flex items-center gap-1.5" data-tab="pelanggan"><i class="fa-solid fa-users"></i> Warga</button>
-        <button onclick="bukaTab('laporan')" class="nav-btn tenant-only px-3 py-1.5 rounded-lg text-xs font-semibold text-red-100 flex items-center gap-1.5" data-tab="laporan"><i class="fa-solid fa-file-pdf"></i> Laporan PDF</button>
-        <button id="navTimDesktop" onclick="bukaTab('tim')" class="hidden nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-red-100 flex items-center gap-1.5" data-tab="tim"><i class="fa-solid fa-user-shield"></i> Tim Kasir</button>
-        <button id="navMasterDesktop" onclick="bukaTab('master')" class="hidden nav-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-red-600 flex items-center gap-1.5" data-tab="master"><i class="fa-solid fa-crown"></i> Super Admin</button>
+      <div class="flex gap-2">
+        <button onclick="accManajerUI('${esc(u.userId)}','${esc(u.namaKdkmp)}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">ACC & Aktifkan</button>
+        <button onclick="hapusManajerUI('${esc(u.userId)}','${esc(u.namaKdkmp)}')" class="px-3 py-1.5 rounded-lg bg-red-100 text-red-700 font-bold">Hapus</button>
       </div>
-    </header>
+    </div>`).join('');
 
-    <main class="max-w-5xl mx-auto p-3 md:p-6">
-      <!-- TAB DASHBOARD -->
-      <div id="tab-dashboard" class="tab-panel space-y-4">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <div class="bg-white p-4 rounded-2xl shadow-sm border border-red-100"><p class="text-[11px] text-slate-500 font-semibold">Omzet Hari Ini</p><p id="kpiOmzetHari" class="text-lg font-extrabold text-red-600 mt-1">Rp0</p></div>
-          <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100"><p class="text-[11px] text-slate-500 font-semibold">Transaksi Hari Ini</p><p id="kpiTrxHari" class="text-lg font-extrabold text-slate-900 mt-1">0</p></div>
-          <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100"><p class="text-[11px] text-slate-500 font-semibold">Omzet Bulan Ini</p><p id="kpiOmzetBulan" class="text-lg font-extrabold text-emerald-600 mt-1">Rp0</p></div>
-          <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100"><p class="text-[11px] text-slate-500 font-semibold">Total Warga</p><p id="kpiWarga" class="text-lg font-extrabold text-slate-900 mt-1">0</p></div>
+  document.getElementById('listMasterUsers').innerHTML = STATE.masterUsers.map(u => `
+    <div class="p-3.5 rounded-2xl border border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div>
+        <div class="flex items-center gap-2">
+          <b class="text-sm text-slate-900">${esc(u.namaKdkmp)}</b>
+          <span class="px-2 py-0.5 rounded bg-red-50 text-red-600 font-bold">${esc(u.role)}</span>
         </div>
-        <div class="grid md:grid-cols-2 gap-4">
-          <div class="bg-white p-4 rounded-2xl shadow-sm"><h3 class="font-bold text-sm mb-3"><i class="fa-solid fa-chart-column text-red-600 mr-1.5"></i>Penjualan 7 Hari Terakhir</h3><div id="grafik7Hari" class="flex items-end justify-between gap-2 h-36 pt-4"></div></div>
-          <div class="bg-white p-4 rounded-2xl shadow-sm"><h3 class="font-bold text-sm mb-3"><i class="fa-solid fa-triangle-exclamation text-amber-500 mr-1.5"></i>Stok Menipis (&le; 10)</h3><div id="listStokMenipis" class="space-y-2 text-xs"></div></div>
-        </div>
+        <div class="text-slate-500 mt-0.5">${esc(u.nama)} • ${esc(u.email)}</div>
+        ${u.role === 'Manajer' ? `<div class="text-amber-700 font-bold mt-0.5"><i class="fa-solid fa-bolt"></i> Kredit AI: ${u.kreditAI}</div>` : ''}
       </div>
-
-      <!-- TAB KASIR & AI -->
-      <div id="tab-kasir" class="tab-panel hidden grid md:grid-cols-2 gap-4">
-        <div class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-red-100">
-          <div class="flex justify-between items-center mb-1">
-            <h2 class="font-bold text-sm text-red-600"><i class="fa-solid fa-camera mr-1"></i> 1. Scan 2 Foto (AI)</h2>
-            <span id="kreditTag" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700">Sisa Kredit: 0</span>
-          </div>
-          <p class="text-xs text-slate-500 mb-3">Pakai AI membutuhkan 1 kredit/scan. Input manual sebelah kanan gratis.</p>
-          <div class="grid grid-cols-2 gap-2 mb-3">
-            <label class="border-2 border-dashed border-slate-200 rounded-xl p-3 text-center cursor-pointer hover:border-red-400 bg-slate-50">
-              <i class="fa-solid fa-id-card text-red-500 text-lg mb-1"></i><span class="block text-xs font-bold">Foto KTP</span>
-              <span id="lblKtp" class="block text-[10px] text-slate-400 mt-0.5 truncate">Ketuk untuk foto</span>
-              <input type="file" id="fotoKtpInput" accept="image/*" capture="environment" class="hidden" onchange="updateFileLabel('fotoKtpInput','lblKtp')" />
-            </label>
-            <label class="border-2 border-dashed border-slate-200 rounded-xl p-3 text-center cursor-pointer hover:border-red-400 bg-slate-50">
-              <i class="fa-solid fa-file-lines text-red-500 text-lg mb-1"></i><span class="block text-xs font-bold">Foto KK</span>
-              <span id="lblKk" class="block text-[10px] text-slate-400 mt-0.5 truncate">Ketuk untuk foto</span>
-              <input type="file" id="fotoKkInput" accept="image/*" capture="environment" class="hidden" onchange="updateFileLabel('fotoKkInput','lblKk')" />
-            </label>
-          </div>
-          <input type="text" id="catatanAI" placeholder="Catatan: misal beli gas 1 atau beras 2 pak" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm mb-3" />
-          <button onclick="prosesAI()" id="btnAI" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Scan KTP & KK (1 Kredit AI)</span></button>
-        </div>
-
-        <div class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-slate-100">
-          <h2 class="font-bold text-sm mb-3"><i class="fa-solid fa-receipt mr-1 text-red-600"></i> 2. Input / Konfirmasi Transaksi</h2>
-          <form onsubmit="kirimTransaksi(event)" class="space-y-2.5">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input type="text" id="nik" required maxlength="16" oninput="cekPelangganLama()" placeholder="NIK (16 Digit) *" class="border border-slate-200 rounded-xl p-2.5 text-sm" />
-              <input type="text" id="no_kk" maxlength="16" placeholder="No. KK (16 Digit)" class="border border-slate-200 rounded-xl p-2.5 text-sm" />
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input type="text" id="nama" required placeholder="Nama Pelanggan *" class="border border-slate-200 rounded-xl p-2.5 text-sm" />
-              <select id="kategori" class="border border-slate-200 rounded-xl p-2.5 text-sm bg-white"><option value="Rumah Tangga">Rumah Tangga</option><option value="Usaha Mikro">Usaha Mikro</option></select>
-            </div>
-            <input type="text" id="alamat" placeholder="Alamat singkat" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm" />
-            <div class="grid grid-cols-3 gap-2">
-              <select id="kode_barang" required class="col-span-2 border border-slate-200 rounded-xl p-2.5 text-sm bg-white"></select>
-              <input type="number" id="qty" value="1" min="1" required class="border border-slate-200 rounded-xl p-2.5 text-sm" />
-            </div>
-            <button type="button" id="btnCekKuota" onclick="cekJatahSekarang()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded-xl text-xs">Cek Jatah / Kuota</button>
-            <div id="boxKuota" class="hidden text-xs p-2.5 rounded-xl font-medium"></div>
-            <input type="hidden" id="fotoKtpUrl" /><input type="hidden" id="fotoKkUrl" />
-            <button type="submit" id="btnSimpanTrx" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm">Simpan Transaksi</button>
-          </form>
-        </div>
+      <div class="flex items-center gap-2">
+        <span class="px-2.5 py-1 rounded-lg font-bold ${u.status === 'Aktif' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${esc(u.status)}</span>
+        ${u.role === 'Manajer' ? `
+          <button onclick='modalManajerAdmin(${JSON.stringify(u)})' class="px-2.5 py-1 rounded-lg bg-slate-100 font-bold"><i class="fa-solid fa-pen"></i></button>
+          <button onclick="hapusManajerUI('${esc(u.userId)}','${esc(u.namaKdkmp)}')" class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 font-bold"><i class="fa-solid fa-trash"></i></button>
+        ` : ''}
       </div>
+    </div>`).join('');
+}
 
-      <!-- TAB STOK -->
-      <div id="tab-stok" class="tab-panel hidden bg-white p-4 rounded-2xl shadow-sm">
-        <div class="flex justify-between items-center mb-3"><h2 class="font-bold text-sm">Stok Barang</h2><button id="btnTambahStok" onclick="modalTambahStok()" class="hidden bg-red-600 text-white text-xs font-bold px-3 py-2 rounded-xl"><i class="fa-solid fa-plus mr-1"></i> Tambah</button></div>
-        <div id="listStok" class="grid sm:grid-cols-2 gap-2.5"></div>
-      </div>
+async function prosesTopUp(idTopUp, keputusan) {
+  const c = await SwalModern.fire({ title: `${keputusan} Top Up ini?`, icon: 'question', showCancelButton: true, confirmButtonText: 'Ya, Lanjutkan', cancelButtonText: 'Batal' });
+  if (!c.isConfirmed) return;
+  SwalModern.fire({ title: 'Memproses...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+  try {
+    const res = await api('prosesTopUpAdmin', { idTopUp, keputusan });
+    SwalModern.fire('Selesai', `Status: ${res.status}${res.kreditBaru !== undefined ? ' • Saldo Baru: ' + res.kreditBaru : ''}`, 'success');
+    muatApp();
+  } catch (e) { SwalModern.fire('Error', e.message, 'error'); }
+}
 
-      <!-- TAB KUOTA -->
-      <div id="tab-kuota" class="tab-panel hidden bg-white p-4 rounded-2xl shadow-sm">
-        <h2 class="font-bold text-sm mb-3">Aturan Jatah Pembelian</h2>
-        <form id="formTambahKuota" onsubmit="simpanKuota(event)" class="hidden grid grid-cols-2 md:grid-cols-5 gap-2 mb-4 bg-red-50/60 p-3 rounded-xl">
-          <select id="kKode" class="border rounded-lg p-2 text-xs bg-white"></select>
-          <select id="kDasar" class="border rounded-lg p-2 text-xs bg-white"><option value="NIK">Per NIK</option><option value="NO_KK">Per No. KK</option></select>
-          <select id="kKat" class="border rounded-lg p-2 text-xs bg-white"><option value="Rumah Tangga">Rumah Tangga</option><option value="Usaha Mikro">Usaha Mikro</option><option value="Semua">Semua</option></select>
-          <input type="number" id="kMaks" placeholder="Maks Qty" required class="border rounded-lg p-2 text-xs" />
-          <input type="number" id="kHari" placeholder="Hari (7/30)" required class="border rounded-lg p-2 text-xs" />
-          <button type="submit" id="btnTambahKuota" class="bg-red-600 text-white rounded-lg p-2 text-xs font-bold col-span-2 md:col-span-5">+ Tambah Aturan</button>
-        </form>
-        <div id="listKuota" class="space-y-2"></div>
-      </div>
+async function accManajerUI(userId, namaKdkmp) {
+  const r = await SwalModern.fire({
+    title: `ACC ${namaKdkmp}?`,
+    html: `<div><label class="m-label">Bonus Kredit AI Awal</label><input id="accKreditIn" type="number" class="m-input" value="20"></div>`,
+    showCancelButton: true, confirmButtonText: 'ACC & Aktifkan', cancelButtonText: 'Batal',
+    preConfirm: () => Number(document.getElementById('accKreditIn').value || 20)
+  });
+  if (!r.isConfirmed) return;
+  SwalModern.fire({ title: 'Menyiapkan Database & Kirim Notif...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+  try {
+    const res = await api('accManajer', { userId, kreditAI: r.value });
+    SwalModern.fire('Berhasil Diaktifkan', `Email: ${res.emailStatus} • WhatsApp: ${res.waStatus}`, 'success');
+    muatApp();
+  } catch (e) { SwalModern.fire('Gagal', e.message, 'error'); }
+}
 
-      <!-- TAB WARGA -->
-      <div id="tab-pelanggan" class="tab-panel hidden bg-white p-4 rounded-2xl shadow-sm">
-        <div class="flex flex-col sm:flex-row gap-2 mb-3">
-          <div class="relative flex-1"><i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i><input type="text" id="cariPelanggan" oninput="renderPelanggan()" placeholder="Cari NIK, No. KK, atau Nama..." class="w-full border border-slate-200 rounded-xl pl-8 pr-3 py-2.5 text-sm" /></div>
-          <button onclick="modalPelanggan()" class="bg-red-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center justify-center gap-1.5 shrink-0"><i class="fa-solid fa-user-plus"></i> Tambah Warga</button>
+function modalManajerAdmin(u = null) {
+  SwalModern.fire({
+    title: u ? 'Edit Akun Manajer' : 'Tambah Manajer Baru',
+    html: `
+      <div class="space-y-3">
+        <div><label class="m-label">Nama KDKMP</label><input id="mKdkmp" class="m-input" placeholder="KDKMP ..." value="${esc(u?.namaKdkmp || '')}"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div><label class="m-label">Nama Manajer</label><input id="mNama" class="m-input" placeholder="Nama lengkap" value="${esc(u?.nama || '')}"></div>
+          <div><label class="m-label">No. WhatsApp</label><input id="mWa" class="m-input" placeholder="08xxxxxxxx" value="${esc(u?.noWa || '')}"></div>
         </div>
-        <div id="listPelanggan" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
-      </div>
-
-      <!-- TAB LAPORAN PDF -->
-      <div id="tab-laporan" class="tab-panel hidden bg-white p-4 rounded-2xl shadow-sm space-y-3">
-        <div class="flex flex-wrap justify-between items-center gap-2">
-          <h2 class="font-bold text-sm">Riwayat & Export Laporan PDF</h2>
-          <div class="flex gap-2">
-            <select id="periodePdf" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white"><option value="hari_ini">Hari Ini</option><option value="bulan_ini">Bulan Ini</option><option value="semua">Semua</option></select>
-            <button id="btnPdf" onclick="downloadPDF()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-file-pdf"></i><span>Download PDF</span></button>
-          </div>
+        ${!u ? `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div><label class="m-label">Email Login</label><input id="mEmail" class="m-input" placeholder="email@kdkmp.id"></div>
+            <div><label class="m-label">Password</label><input id="mPass" type="password" class="m-input" placeholder="Min. 6 karakter"></div>
+          </div>` : ''}
+        <div class="grid grid-cols-2 gap-2.5">
+          <div><label class="m-label">Kredit AI</label><input id="mKredit" type="number" class="m-input" value="${u ? u.kreditAI : 20}"></div>
+          ${u ? `<div><label class="m-label">Status</label><select id="mStatus" class="m-input"><option value="Aktif" ${u.status==='Aktif'?'selected':''}>Aktif</option><option value="Nonaktif" ${u.status==='Nonaktif'?'selected':''}>Nonaktif</option></select></div>` : '<div></div>'}
         </div>
-        <div id="listLaporan" class="space-y-2"></div>
-      </div>
+      </div>`,
+    showCancelButton: true,
+    confirmButtonText: 'Simpan Manajer',
+    cancelButtonText: 'Batal',
+    preConfirm: () => ({
+      userId: u?.userId || '',
+      namaKdkmp: document.getElementById('mKdkmp').value.trim(),
+      namaManajer: document.getElementById('mNama').value.trim(),
+      noWa: document.getElementById('mWa').value.trim(),
+      email: document.getElementById('mEmail')?.value.trim() || '',
+      password: document.getElementById('mPass')?.value || '',
+      kreditAI: Number(document.getElementById('mKredit').value || 0),
+      status: document.getElementById('mStatus')?.value || 'Aktif'
+    })
+  }).then(async r => {
+    if (!r.isConfirmed) return;
+    await api('simpanManajerAdmin', r.value);
+    muatApp();
+  });
+}
 
-      <!-- TAB TIM KASIR (MANAJER) -->
-      <div id="tab-tim" class="tab-panel hidden bg-white p-4 rounded-2xl shadow-sm">
-        <div class="flex justify-between items-center mb-3">
-          <div><h2 class="font-bold text-sm">Kelola Akun Kasir</h2><p class="text-[11px] text-slate-500">Akun kasir berbagi database & kredit AI KDKMP Anda.</p></div>
-          <button onclick="modalTambahKasir()" class="bg-red-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl"><i class="fa-solid fa-user-plus mr-1"></i> Kasir</button>
-        </div>
-        <div id="listTim" class="space-y-2"></div>
-      </div>
-
-      <!-- TAB SUPER ADMIN -->
-      <div id="tab-master" class="tab-panel hidden space-y-4">
-        <div class="bg-white p-4 rounded-2xl shadow-sm flex flex-wrap justify-between items-center gap-2">
-          <div>
-            <h2 class="font-bold text-sm"><i class="fa-solid fa-crown text-red-600 mr-1.5"></i>Manajemen Akun KDKMP & Kredit AI</h2>
-            <p class="text-[11px] text-slate-500">ACC pendaftar baru, atur kredit AI, dan kelola semua akun.</p>
-          </div>
-          <div class="flex gap-2">
-            <button onclick="muatApp()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl"><i class="fa-solid fa-rotate mr-1"></i> Refresh</button>
-            <button onclick="modalManajerAdmin()" class="bg-red-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl"><i class="fa-solid fa-plus mr-1"></i> Tambah Manajer</button>
-          </div>
-        </div>
-
-        <div id="boxPendingMaster" class="hidden bg-amber-50 border border-amber-200 p-4 rounded-2xl space-y-2.5">
-          <h3 class="font-bold text-xs text-amber-800 uppercase tracking-wide"><i class="fa-solid fa-bell mr-1.5"></i>Menunggu Persetujuan (ACC)</h3>
-          <div id="listPendingUsers" class="space-y-2"></div>
-        </div>
-
-        <div class="bg-white p-4 rounded-2xl shadow-sm">
-          <h3 class="font-bold text-xs text-slate-500 uppercase tracking-wide mb-3">Semua Akun Terdaftar</h3>
-          <div id="listMasterUsers" class="space-y-2.5"></div>
-        </div>
-      </div>
-    </main>
-
-    <!-- MOBILE NAV -->
-    <nav id="mobileNav" class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex justify-around py-1.5 z-30">
-      <button onclick="bukaTab('dashboard')" class="mob-btn tenant-only flex flex-col items-center gap-0.5 px-2 py-1 text-red-600" data-tab="dashboard"><i class="fa-solid fa-gauge-high text-base"></i><span class="text-[10px] font-bold">Home</span></button>
-      <button onclick="bukaTab('kasir')" class="mob-btn tenant-only flex flex-col items-center gap-0.5 px-2 py-1 text-slate-400" data-tab="kasir"><i class="fa-solid fa-cash-register text-base"></i><span class="text-[10px] font-semibold">Kasir</span></button>
-      <button onclick="bukaTab('stok')" class="mob-btn tenant-only flex flex-col items-center gap-0.5 px-2 py-1 text-slate-400" data-tab="stok"><i class="fa-solid fa-boxes-stacked text-base"></i><span class="text-[10px] font-semibold">Stok</span></button>
-      <button onclick="bukaTab('pelanggan')" class="mob-btn tenant-only flex flex-col items-center gap-0.5 px-2 py-1 text-slate-400" data-tab="pelanggan"><i class="fa-solid fa-users text-base"></i><span class="text-[10px] font-semibold">Warga</span></button>
-      <button onclick="bukaTab('laporan')" class="mob-btn tenant-only flex flex-col items-center gap-0.5 px-2 py-1 text-slate-400" data-tab="laporan"><i class="fa-solid fa-file-pdf text-base"></i><span class="text-[10px] font-semibold">PDF</span></button>
-      <button id="navTimMobile" onclick="bukaTab('tim')" class="hidden mob-btn flex flex-col items-center gap-0.5 px-2 py-1 text-slate-400" data-tab="tim"><i class="fa-solid fa-user-shield text-base"></i><span class="text-[10px] font-semibold">Tim</span></button>
-    </nav>
-  </div>
-
-  <script>
-    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzGXKPKKlQzoEUJvdNvk3rhbY7NtP5cTd1qs37SLV_9WJ7h41F_hI-uHtnq3U0UNMZZ/exec';
-    let APP_DATA = { stok: [], pelanggan: [], aturanKuota: [], transaksiTerbaru: [], tim: [], allUsers: [], user: {}, ringkasan: {}, kreditAI: 0 };
-
-    const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2500, timerProgressBar: true });
-
-    async function withBtnLoading(btn, label, fn) {
-      const orig = btn.innerHTML; btn.disabled = true;
-      btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin mr-1"></i><span>${label}</span>`;
-      try { return await fn(); } finally { btn.disabled = false; btn.innerHTML = orig; }
-    }
-
-    function callAPI(action, payload = {}) {
-      const token = localStorage.getItem('kdkmp_token') || '';
-      if (typeof google !== 'undefined' && google.script && google.script.run) {
-        return new Promise((resolve, reject) => {
-          const fnMap = {
-            login: 'loginUser', register: 'registerUser', logout: 'logoutUser', getInitialData: 'getInitialData',
-            prosesAI: 'prosesFotoDenganAI', cekKuota: 'cekKuotaPembelian', simpanTransaksi: 'simpanTransaksi',
-            tambahBarang: 'tambahBarangBaru', editBarang: 'editBarang', hapusBarang: 'hapusBarang',
-            simpanPelanggan: 'simpanPelangganManual', hapusPelanggan: 'hapusPelanggan',
-            simpanAturanKuota: 'simpanAturanKuota', tambahKasir: 'tambahKasir', ubahStatusUser: 'ubahStatusUser',
-            accManajer: 'accManajer', simpanManajerAdmin: 'simpanManajerAdmin', hapusManajerAdmin: 'hapusManajerAdmin', generatePDF: 'generateLaporanPDF'
-          };
-          const runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(e => reject(new Error(e.message)));
-          if (action === 'login' || action === 'register') runner[fnMap[action]](payload);
-          else if (action === 'logout' || action === 'getInitialData') runner[fnMap[action]](token);
-          else runner[fnMap[action]](token, payload);
-        });
-      }
-      return fetch(GAS_API_URL, {
-        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action, token, payload })
-      }).then(r => r.json()).then(res => { if (!res.ok) throw new Error(res.error); return res.data; });
-    }
-
-    function switchAuth(mode) {
-      formLogin.classList.toggle('hidden', mode !== 'login'); formRegister.classList.toggle('hidden', mode !== 'register');
-      tabLoginBtn.className = mode === 'login' ? 'w-1/2 py-2 text-xs font-bold rounded-lg bg-white text-red-600 shadow-sm' : 'w-1/2 py-2 text-xs font-bold rounded-lg text-slate-500';
-      tabRegBtn.className = mode === 'register' ? 'w-1/2 py-2 text-xs font-bold rounded-lg bg-white text-red-600 shadow-sm' : 'w-1/2 py-2 text-xs font-bold rounded-lg text-slate-500';
-    }
-
-    async function handleLogin(e) {
-      e.preventDefault();
-      await withBtnLoading(btnLogin, 'Memverifikasi...', async () => {
-        try {
-          const res = await callAPI('login', { email: loginEmail.value, password: loginPass.value });
-          localStorage.setItem('kdkmp_token', res.token);
-          authScreen.classList.add('hidden'); skeletonScreen.classList.remove('hidden');
-          await muatApp();
-        } catch (err) { Swal.fire('Gagal Masuk', err.message, 'error'); }
-      });
-    }
-
-    async function handleRegister(e) {
-      e.preventDefault();
-      await withBtnLoading(btnReg, 'Mendaftarkan...', async () => {
-        try {
-          const res = await callAPI('register', { nama_kdkmp: regKdkmp.value, nama_manajer: regManajer.value, no_wa: regWa.value, email: regEmail.value, password: regPass.value });
-          Swal.fire('Berhasil', res.msg, 'success'); switchAuth('login');
-        } catch (err) { Swal.fire('Gagal Daftar', err.message, 'error'); }
-      });
-    }
-
-    async function handleLogout() {
-      await callAPI('logout').catch(() => {});
-      localStorage.removeItem('kdkmp_token'); localStorage.removeItem('kdkmp_cache'); location.reload();
-    }
-
-    async function muatApp() {
-      if (!localStorage.getItem('kdkmp_token')) return;
-      const cached = localStorage.getItem('kdkmp_cache');
-      if (cached) { try { terapkanData(JSON.parse(cached)); } catch {} }
-      else { authScreen.classList.add('hidden'); skeletonScreen.classList.remove('hidden'); }
-
-      try {
-        const res = await callAPI('getInitialData');
-        if (res.pending) {
-          skeletonScreen.classList.add('hidden'); authScreen.classList.add('hidden'); appScreen.classList.add('hidden');
-          pendingScreen.classList.remove('hidden');
-          pendingInfo.innerText = `Akun ${res.user.namaKdkmp} (${res.user.namaManajer}) sedang menunggu persetujuan Super Admin.`;
-          return;
-        }
-        pendingScreen.classList.add('hidden');
-        localStorage.setItem('kdkmp_cache', JSON.stringify(res));
-        terapkanData(res);
-      } catch (err) {
-        if (/AUTH_REQUIRED|illegal|openById|Database KDKMP/i.test(err.message)) {
-          localStorage.removeItem('kdkmp_token'); localStorage.removeItem('kdkmp_cache'); location.reload();
-        } else Toast.fire({ icon: 'error', title: err.message });
-      }
-    }
-
-    function terapkanData(res) {
-      APP_DATA = res;
-      skeletonScreen.classList.add('hidden'); authScreen.classList.add('hidden'); appScreen.classList.remove('hidden');
-      hdrKdkmp.innerText = res.user.namaKdkmp;
-      hdrUser.innerText = `${res.user.namaManajer} • ${res.user.role}`;
-
-      const isSuper = res.user.role === 'Super Admin', isManajer = res.user.role === 'Manajer';
-      document.querySelectorAll('.tenant-only').forEach(el => el.classList.toggle('hidden', isSuper));
-      navMasterDesktop.classList.toggle('hidden', !isSuper);
-      navTimDesktop.classList.toggle('hidden', !isManajer);
-      navTimMobile.classList.toggle('hidden', !isManajer);
-      btnTambahStok.classList.toggle('hidden', !isManajer);
-      formTambahKuota.classList.toggle('hidden', !isManajer);
-      badgeKredit.classList.toggle('hidden', isSuper);
-
-      if (isSuper) { bukaTab('master'); renderMaster(); return; }
-      updateTampilanKredit(res.kreditAI || 0);
-      renderDashboard(); renderSemua();
-    }
-
-    function updateTampilanKredit(k) {
-      valKredit.innerText = k;
-      kreditTag.innerText = `Sisa Kredit: ${k}`;
-    }
-
-    function renderDashboard() {
-      const r = APP_DATA.ringkasan || {};
-      kpiOmzetHari.innerText = 'Rp' + (r.omzetHariIni || 0).toLocaleString('id-ID');
-      kpiTrxHari.innerText = r.trxHariIni || 0;
-      kpiOmzetBulan.innerText = 'Rp' + (r.omzetBulanIni || 0).toLocaleString('id-ID');
-      kpiWarga.innerText = (APP_DATA.pelanggan || []).length;
-
-      const g = r.grafik7Hari || [], maxVal = Math.max(1, ...g.map(x => x.total));
-      grafik7Hari.innerHTML = g.map(x => `<div class="flex-1 flex flex-col items-center gap-1 h-full justify-end"><div class="w-full bg-red-500 rounded-t-lg" style="height:${Math.max(8, Math.round((x.total / maxVal) * 100))}%"></div><span class="text-[10px] text-slate-500">${esc(x.label)}</span></div>`).join('');
-
-      const tipis = APP_DATA.stok.filter(b => b.stok <= 10);
-      listStokMenipis.innerHTML = tipis.length ? tipis.map(b => `<div class="flex justify-between p-2 rounded-lg bg-red-50 text-red-700 font-semibold"><span>${esc(b.nama)}</span><span>Sisa ${b.stok} ${esc(b.satuan)}</span></div>`).join('') : '<p class="text-slate-400">Semua stok aman.</p>';
-    }
-
-    function renderMaster() {
-      const users = APP_DATA.allUsers || [];
-      const pending = users.filter(u => String(u.status).trim().toLowerCase() === 'pending');
-
-      boxPendingMaster.classList.toggle('hidden', pending.length === 0);
-      listPendingUsers.innerHTML = pending.map(u => `
-        <div class="bg-white border border-amber-200 rounded-xl p-3 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <p class="font-bold text-sm text-slate-900">${esc(u.kdkmp)}</p>
-            <p class="text-slate-600">${esc(u.nama)} • ${esc(u.email)} ${u.noWa ? `• WA: ${esc(u.noWa)}` : ''}</p>
-          </div>
-          <div class="flex gap-1.5">
-            <button onclick="prosesAccManajer('${esc(u.id)}','${esc(u.kdkmp)}')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold"><i class="fa-solid fa-check mr-1"></i>ACC Sekarang</button>
-            <button onclick="konfirmasiHapusManajer('${esc(u.id)}','${esc(u.kdkmp)}')" class="px-2.5 py-2 bg-red-100 text-red-700 rounded-lg font-bold"><i class="fa-solid fa-trash"></i></button>
-          </div>
-        </div>`).join('');
-
-      listMasterUsers.innerHTML = users.map(u => `
-        <div class="border border-slate-100 rounded-xl p-3.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-slate-50/40">
-          <div>
-            <p class="font-bold text-sm text-slate-900">${esc(u.kdkmp)} <span class="text-[10px] px-2 py-0.5 rounded bg-red-50 text-red-600">${esc(u.role)}</span></p>
-            <p class="text-slate-600">${esc(u.nama)} • ${esc(u.email)} ${u.noWa ? `• WA: ${esc(u.noWa)}` : ''}</p>
-            ${u.role === 'Manajer' ? `<p class="text-amber-700 font-semibold mt-0.5"><i class="fa-solid fa-bolt mr-1"></i>Kredit AI: ${u.kreditAI}</p>` : ''}
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span class="px-2 py-1 rounded-lg font-bold ${u.status === 'Aktif' ? 'bg-emerald-100 text-emerald-700' : u.status === 'Pending' ? 'bg-amber-100 text-amber-700' : 'bg-slate-200 text-slate-600'}">${esc(u.status)}</span>
-            ${String(u.status).trim().toLowerCase() === 'pending' ? `<button onclick="prosesAccManajer('${esc(u.id)}','${esc(u.kdkmp)}')" class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg font-bold"><i class="fa-solid fa-check mr-1"></i>ACC</button>` : ''}
-            ${u.role === 'Manajer' ? `<button onclick='modalManajerAdmin(${JSON.stringify(u)})' class="px-2.5 py-1.5 bg-slate-200 rounded-lg font-bold"><i class="fa-solid fa-pen"></i></button><button onclick="konfirmasiHapusManajer('${esc(u.id)}','${esc(u.kdkmp)}')" class="px-2.5 py-1.5 bg-red-100 text-red-700 rounded-lg font-bold"><i class="fa-solid fa-trash"></i></button>` : ''}
-          </div>
-        </div>`).join('');
-    }
-    async function prosesAccManajer(userId, kdkmp) {
-      const { value: kredit } = await Swal.fire({
-        title: `ACC ${kdkmp}?`, input: 'number', inputLabel: 'Kredit AI Awal (isi 0 jika paket gratis tanpa AI)',
-        inputValue: 20, showCancelButton: true, confirmButtonColor: '#059669', confirmButtonText: 'ACC & Kirim Email'
-      });
-      if (kredit === undefined) return;
-      Swal.fire({ title: 'Memproses ACC & Membuat Database...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      try {
-        const res = await callAPI('accManajer', { userId, kredit_ai: kredit });
-        if (res.waUrl) {
-          const wa = await Swal.fire({ title: 'Berhasil Di-ACC!', text: res.msg, icon: 'success', showCancelButton: true, confirmButtonText: 'Kirim Notif WhatsApp', cancelButtonText: 'Tutup', confirmButtonColor: '#16a34a' });
-          if (wa.isConfirmed) window.open(res.waUrl, '_blank');
-        } else { Swal.fire('Berhasil', res.msg, 'success'); }
-        muatApp();
-      } catch (e) { Swal.fire('Gagal', e.message, 'error'); }
-    }
-
-    async function modalManajerAdmin(u = null) {
-      const { value: v } = await Swal.fire({
-        title: u ? 'Edit Manajer KDKMP' : 'Tambah Manajer Baru',
-        html: `
-          <input id="swKdkmp" class="swal2-input text-sm" value="${esc(u?.kdkmp)}" placeholder="Nama KDKMP *">
-          <input id="swNama" class="swal2-input text-sm" value="${esc(u?.nama)}" placeholder="Nama Manajer *">
-          <input id="swWa" class="swal2-input text-sm" value="${esc(u?.noWa)}" placeholder="No. WhatsApp (628...) *">
-          ${u ? '' : '<input id="swEmail" type="email" class="swal2-input text-sm" placeholder="Email *"><input id="swPass" type="password" class="swal2-input text-sm" placeholder="Password (min. 6) *">'}
-          <input id="swKredit" type="number" class="swal2-input text-sm" value="${u ? u.kreditAI : 20}" placeholder="Kredit AI">
-          ${u ? `<select id="swStatus" class="swal2-input text-sm"><option value="Aktif" ${u.status==='Aktif'?'selected':''}>Aktif</option><option value="Nonaktif" ${u.status==='Nonaktif'?'selected':''}>Nonaktif</option></select>` : ''}`,
-        confirmButtonText: 'Simpan', confirmButtonColor: '#dc2626', showCancelButton: true,
-        preConfirm: () => ({ userId: u?.id, nama_kdkmp: swKdkmp.value, nama_manajer: swNama.value, no_wa: swWa.value, email: document.getElementById('swEmail')?.value, password: document.getElementById('swPass')?.value, kredit_ai: swKredit.value, status: document.getElementById('swStatus')?.value })
-      });
-      if (!v) return;
-      Swal.fire({ title: 'Menyimpan...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      try { const r = await callAPI('simpanManajerAdmin', v); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); }
-      catch (e) { Swal.fire('Gagal', e.message, 'error'); }
-    }
-
-    async function konfirmasiHapusManajer(userId, kdkmp) {
-      const c = await Swal.fire({ title: `Hapus ${kdkmp}?`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626', confirmButtonText: 'Hapus' });
-      if (!c.isConfirmed) return;
-      try { const r = await callAPI('hapusManajerAdmin', { userId }); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); }
-      catch (e) { Swal.fire('Gagal', e.message, 'error'); }
-    }
-
-    function renderSemua() {
-      const isManajer = APP_DATA.user.role === 'Manajer';
-      const opts = APP_DATA.stok.map(b => `<option value="${esc(b.kode)}">${esc(b.nama)} — Rp${b.harga.toLocaleString('id-ID')} (${b.stok})</option>`).join('');
-      kode_barang.innerHTML = opts; kKode.innerHTML = opts;
-
-      listStok.innerHTML = APP_DATA.stok.map(b => `<div class="border border-slate-100 rounded-xl p-3 flex justify-between items-center bg-slate-50/50 gap-2"><div class="min-w-0"><p class="font-bold text-sm truncate">${esc(b.nama)}</p><p class="text-xs text-slate-500">${esc(b.kode)} • Rp${b.harga.toLocaleString('id-ID')} • <span class="font-bold ${b.stok <= 5 ? 'text-red-600' : 'text-emerald-600'}">${b.stok} ${esc(b.satuan)}</span></p></div>${isManajer ? `<div class="flex gap-1 shrink-0"><button onclick='modalEditStok(${JSON.stringify(b)})' class="px-2.5 py-1.5 bg-slate-200 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-pen"></i></button><button onclick="konfirmasiHapusStok('${esc(b.kode)}','${esc(b.nama)}')" class="px-2.5 py-1.5 bg-red-100 text-red-700 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-trash"></i></button></div>` : ''}</div>`).join('');
-      listKuota.innerHTML = APP_DATA.aturanKuota.map(k => `<div class="border border-slate-100 rounded-xl p-3 text-xs flex justify-between items-center gap-2"><div><p class="font-bold">${esc(k.kode)} • ${esc(k.kategori)}</p><p class="text-slate-500">${esc(k.ket || `Maks ${k.maks} per ${k.hari} hari`)}</p></div><span class="bg-red-50 text-red-600 font-bold px-2.5 py-1 rounded-lg shrink-0">${esc(k.dasar)}</span></div>`).join('');
-      renderPelanggan();
-      listLaporan.innerHTML = APP_DATA.transaksiTerbaru.map(t => `<div class="border border-slate-100 rounded-xl p-3 text-xs flex justify-between items-center gap-2"><div class="min-w-0"><p class="font-bold truncate">${esc(t.nama)} <span class="text-slate-400 font-normal">(${esc(t.nik)})</span></p><p class="text-slate-500">${esc(t.tanggal)} • ${esc(t.barang)} (${t.qty}x)</p></div><p class="font-extrabold text-red-600 shrink-0">Rp${t.total.toLocaleString('id-ID')}</p></div>`).join('');
-
-      if (isManajer) {
-        listTim.innerHTML = (APP_DATA.tim || []).map(u => `<div class="border border-slate-100 rounded-xl p-3 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><p class="font-bold text-sm">${esc(u.nama)} <span class="text-[10px] px-2 py-0.5 rounded bg-red-50 text-red-600">${esc(u.role)}</span></p><p class="text-slate-500">${esc(u.email)}</p></div><div class="flex items-center gap-2"><span class="px-2 py-1 rounded-lg font-bold ${u.status === 'Aktif' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${esc(u.status)}</span>${u.id !== APP_DATA.user.userId ? `<button onclick="toggleStatusTim(this, '${esc(u.id)}')" class="px-3 py-1.5 bg-slate-800 text-white rounded-lg font-semibold">Ubah Status</button>` : ''}</div></div>`).join('');
-      }
-    }
-
-    function renderPelanggan() {
-      const isManajer = APP_DATA.user.role === 'Manajer', q = (cariPelanggan.value || '').toLowerCase();
-      const list = APP_DATA.pelanggan.filter(p => p.nik.includes(q) || p.no_kk.includes(q) || p.nama.toLowerCase().includes(q));
-      listPelanggan.innerHTML = list.length ? list.map(p => `<div class="border border-slate-100 rounded-xl p-3.5 text-xs flex flex-col justify-between gap-2.5 bg-slate-50/40"><div><div class="flex justify-between items-start gap-2"><p class="font-bold text-sm text-slate-900">${esc(p.nama)}</p><span class="text-[10px] bg-red-50 text-red-600 font-semibold px-2 py-0.5 rounded-md shrink-0">${esc(p.kategori)}</span></div><p class="text-slate-600 font-mono mt-1 break-all">NIK: ${esc(p.nik)}</p><p class="text-slate-500 font-mono break-all">KK: ${esc(p.no_kk || '-')}</p></div><div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100"><div class="flex gap-2">${p.fotoKtp ? `<a href="${esc(p.fotoKtp)}" target="_blank" class="px-2.5 py-1 bg-red-50 text-red-600 rounded-lg font-bold">KTP</a>` : ''}${p.fotoKk ? `<a href="${esc(p.fotoKk)}" target="_blank" class="px-2.5 py-1 bg-blue-50 text-blue-600 rounded-lg font-bold">KK</a>` : ''}</div><div class="flex gap-1.5 ml-auto"><button onclick='modalPelanggan(${JSON.stringify(p)})' class="px-2.5 py-1.5 bg-slate-200 rounded-lg font-bold">Edit</button>${isManajer ? `<button onclick="konfirmasiHapusPelanggan('${esc(p.nik)}','${esc(p.nama)}')" class="px-2.5 py-1.5 bg-red-100 text-red-700 rounded-lg font-bold"><i class="fa-solid fa-trash"></i></button>` : ''}</div></div></div>`).join('') : '<p class="text-xs text-slate-400 col-span-2 text-center py-6">Data warga kosong.</p>';
-    }
-
-    async function downloadPDF() {
-      await withBtnLoading(btnPdf, 'Membuat PDF...', async () => {
-        try {
-          const res = await callAPI('generatePDF', { periode: periodePdf.value });
-          const bytes = Uint8Array.from(atob(res.base64), c => c.charCodeAt(0));
-          const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
-          const a = document.createElement('a'); a.href = url; a.download = res.filename; a.click();
-          URL.revokeObjectURL(url); Toast.fire({ icon: 'success', title: 'Laporan PDF diunduh!' });
-        } catch (err) { Swal.fire('Gagal PDF', err.message, 'error'); }
-      });
-    }
-
-    async function toggleStatusTim(btn, userId) {
-      await withBtnLoading(btn, '...', async () => {
-        try { const r = await callAPI('ubahStatusUser', { userId }); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); }
-        catch (e) { Swal.fire('Gagal', e.message, 'error'); }
-      });
-    }
-
-    async function modalTambahKasir() {
-      const { value: v } = await Swal.fire({
-        title: 'Tambah Akun Kasir', html: `<input id="swNama" class="swal2-input text-sm" placeholder="Nama Petugas *"><input id="swEmail" type="email" class="swal2-input text-sm" placeholder="Email *"><input id="swPass" type="password" class="swal2-input text-sm" placeholder="Password (min. 6) *">`,
-        confirmButtonText: 'Buat Akun', confirmButtonColor: '#dc2626', showCancelButton: true,
-        preConfirm: () => ({ nama_petugas: swNama.value, email: swEmail.value, password: swPass.value })
-      });
-      if (!v) return;
-      try { const r = await callAPI('tambahKasir', v); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); } catch (e) { Swal.fire('Gagal', e.message, 'error'); }
-    }
-
-    async function modalTambahStok() {
-      const { value: v } = await Swal.fire({
-        title: 'Tambah / Restock', html: `<input id="swKode" class="swal2-input text-sm" placeholder="Kode"><input id="swNama" class="swal2-input text-sm" placeholder="Nama"><input id="swHarga" type="number" class="swal2-input text-sm" placeholder="Harga"><input id="swStok" type="number" class="swal2-input text-sm" placeholder="Stok"><input id="swSatuan" class="swal2-input text-sm" placeholder="Satuan">`,
-        confirmButtonText: 'Simpan', confirmButtonColor: '#dc2626', showCancelButton: true,
-        preConfirm: () => ({ kode: swKode.value, nama: swNama.value, harga: swHarga.value, stok: swStok.value, satuan: swSatuan.value })
-      });
-      if (!v) return;
-      try { const r = await callAPI('tambahBarang', v); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); } catch (e) { Swal.fire('Gagal', e.message, 'error'); }
-    }
-
-    async function modalEditStok(b) {
-      const { value: v } = await Swal.fire({
-        title: `Edit ${b.kode}`, html: `<input id="swNama" class="swal2-input text-sm" value="${esc(b.nama)}"><input id="swHarga" type="number" class="swal2-input text-sm" value="${b.harga}"><input id="swStok" type="number" class="swal2-input text-sm" value="${b.stok}"><input id="swSatuan" class="swal2-input text-sm" value="${esc(b.satuan)}">`,
-        confirmButtonText: 'Update', confirmButtonColor: '#dc2626', showCancelButton: true,
-        preConfirm: () => ({ kode: b.kode, nama: swNama.value, harga: swHarga.value, stok: swStok.value, satuan: swSatuan.value })
-      });
-      if (!v) return;
-      try { const r = await callAPI('editBarang', v); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); } catch (e) { Swal.fire('Gagal', e.message, 'error'); }
-    }
-
-    async function konfirmasiHapusStok(kode, nama) {
-      const c = await Swal.fire({ title: `Hapus ${nama}?`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626', confirmButtonText: 'Hapus' });
-      if (!c.isConfirmed) return;
-      try { const r = await callAPI('hapusBarang', { kode }); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); } catch (e) { Swal.fire('Gagal', e.message, 'error'); }
-    }
-
-    async function modalPelanggan(p = null) {
-      const { value: v } = await Swal.fire({
-        title: p ? 'Edit Warga' : 'Tambah Warga',
-        html: `<input id="swNik" maxlength="16" class="swal2-input text-sm" value="${esc(p?.nik)}" ${p ? 'readonly' : ''} placeholder="NIK (16 Digit) *"><input id="swNama" class="swal2-input text-sm" value="${esc(p?.nama)}" placeholder="Nama *"><input id="swKk" maxlength="16" class="swal2-input text-sm" value="${esc(p?.no_kk)}" placeholder="No. KK"><input id="swAlamat" class="swal2-input text-sm" value="${esc(p?.alamat)}" placeholder="Alamat"><input id="swHp" class="swal2-input text-sm" value="${esc(p?.hp)}" placeholder="No. HP">`,
-        confirmButtonText: 'Simpan', confirmButtonColor: '#dc2626', showCancelButton: true,
-        preConfirm: () => ({ nik: swNik.value, nama: swNama.value, no_kk: swKk.value, alamat: swAlamat.value, hp: swHp.value })
-      });
-      if (!v) return;
-      try { const r = await callAPI('simpanPelanggan', v); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); } catch (e) { Swal.fire('Gagal', e.message, 'error'); }
-    }
-
-    async function konfirmasiHapusPelanggan(nik, nama) {
-      const c = await Swal.fire({ title: `Hapus ${nama}?`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626', confirmButtonText: 'Hapus' });
-      if (!c.isConfirmed) return;
-      try { const r = await callAPI('hapusPelanggan', { nik }); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); } catch (e) { Swal.fire('Gagal', e.message, 'error'); }
-    }
-
-    function bukaTab(nama) {
-      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
-      document.getElementById('tab-' + nama).classList.remove('hidden');
-      document.querySelectorAll('.nav-btn').forEach(b => { if (!b.classList.contains('hidden') || b.dataset.tab === nama) b.className = b.dataset.tab === nama ? 'nav-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-red-600 flex items-center gap-1.5' : 'nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-red-100 flex items-center gap-1.5'; });
-      document.querySelectorAll('.mob-btn').forEach(b => { if (!b.classList.contains('hidden') || b.dataset.tab === nama) b.className = b.dataset.tab === nama ? 'mob-btn flex flex-col items-center gap-0.5 px-2 py-1 text-red-600' : 'mob-btn flex flex-col items-center gap-0.5 px-2 py-1 text-slate-400'; });
-    }
-
-    function updateFileLabel(inputId, lblId) { const f = document.getElementById(inputId).files[0]; document.getElementById(lblId).innerText = f ? f.name : 'Ketuk untuk foto'; }
-
-    const readBase64 = file => new Promise((resolve, reject) => {
-      if (!file) return resolve(null);
-      const img = new Image(), url = URL.createObjectURL(file);
-      img.onload = () => {
-        URL.revokeObjectURL(url);
-        const scale = img.width > 1200 ? 1200 / img.width : 1, c = document.createElement('canvas');
-        c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        resolve({ base64: c.toDataURL('image/jpeg', 0.78).split(',')[1], mime: 'image/jpeg' });
-      };
-      img.onerror = () => reject(new Error('Gagal memproses gambar.'));
-      img.src = url;
-    });
-
-    async function prosesAI() {
-      const fKtp = fotoKtpInput.files[0], fKk = fotoKkInput.files[0];
-      if (!fKtp && !fKk) return Swal.fire('Perhatian', 'Pilih minimal 1 foto (KTP atau KK).', 'warning');
-      await withBtnLoading(btnAI, 'AI Membaca Dokumen...', async () => {
-        try {
-          const [ktp, kk] = await Promise.all([readBase64(fKtp), readBase64(fKk)]);
-          const res = await callAPI('prosesAI', { ktpBase64: ktp?.base64, ktpMime: ktp?.mime, kkBase64: kk?.base64, kkMime: kk?.mime, catatanPesanan: catatanAI.value });
-          if (res.nik) nik.value = res.nik; if (res.nama) nama.value = res.nama; if (res.no_kk) no_kk.value = res.no_kk;
-          if (res.alamat) alamat.value = res.alamat; if (res.kode_barang) kode_barang.value = res.kode_barang;
-          if (res.qty) qty.value = res.qty; if (res.kategori_pembeli) kategori.value = res.kategori_pembeli;
-          fotoKtpUrl.value = res.fotoKtpUrl || ''; fotoKkUrl.value = res.fotoKkUrl || '';
-          if (res.sisaKredit !== undefined) updateTampilanKredit(res.sisaKredit);
-          Toast.fire({ icon: 'success', title: 'Data diekstrak! (-1 Kredit AI)' });
-          cekJatahSekarang();
-        } catch (err) { Swal.fire('Scan AI Gagal', err.message, 'error'); }
-      });
-    }
-
-    async function cekJatahSekarang() {
-      await withBtnLoading(btnCekKuota, 'Mengecek...', async () => {
-        try {
-          const res = await callAPI('cekKuota', { nik: nik.value, no_kk: no_kk.value, kode_barang: kode_barang.value, kategori: kategori.value, qty: qty.value });
-          boxKuota.classList.remove('hidden');
-          boxKuota.className = res.boleh ? 'text-xs p-2.5 rounded-xl font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200' : 'text-xs p-2.5 rounded-xl font-semibold bg-red-50 text-red-700 border border-red-200';
-          boxKuota.innerText = res.pesan;
-        } catch (err) { Toast.fire({ icon: 'error', title: err.message }); }
-      });
-    }
-
-    function cekPelangganLama() {
-      const found = APP_DATA.pelanggan.find(p => p.nik === nik.value.trim());
-      if (found) { nama.value = found.nama; no_kk.value = found.no_kk || ''; alamat.value = found.alamat || ''; kategori.value = found.kategori || 'Rumah Tangga'; }
-    }
-
-    async function kirimTransaksi(e) {
-      e.preventDefault();
-      await withBtnLoading(btnSimpanTrx, 'Menyimpan...', async () => {
-        try {
-          const res = await callAPI('simpanTransaksi', {
-            nik: nik.value, no_kk: no_kk.value, nama: nama.value, kategori: kategori.value, alamat: alamat.value,
-            kode_barang: kode_barang.value, qty: qty.value, fotoKtpUrl: fotoKtpUrl.value, fotoKkUrl: fotoKkUrl.value
-          });
-          Swal.fire('Berhasil', `ID: ${res.idTrx} • Total: Rp${res.total.toLocaleString('id-ID')}`, 'success');
-          e.target.reset(); boxKuota.classList.add('hidden'); muatApp();
-        } catch (err) { Swal.fire('Transaksi Ditolak', err.message, 'error'); }
-      });
-    }
-
-    async function simpanKuota(e) {
-      e.preventDefault();
-      await withBtnLoading(btnTambahKuota, 'Menyimpan...', async () => {
-        try { const r = await callAPI('simpanAturanKuota', { kode_barang: kKode.value, dasar_kuota: kDasar.value, kategori: kKat.value, maks_qty: kMaks.value, periode_hari: kHari.value }); Toast.fire({ icon: 'success', title: r.msg }); e.target.reset(); muatApp(); }
-        catch (err) { Swal.fire('Gagal', err.message, 'error'); }
-      });
-    }
-
-    if ('serviceWorker' in navigator && !location.hostname.includes('script.google')) navigator.serviceWorker.register('/sw.js').catch(() => {});
-    window.onload = muatApp;
-  </script>
+async function hapusManajerUI(userId, namaKdkmp) {
+  const c = await SwalModern.fire({ title: `Hapus ${namaKdkmp}?`, text: 'Semua akun kasir di bawahnya ikut terhapus.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Ya, Hapus', cancelButtonText: 'Batal' });
+  if (c.isConfirmed) { await api('hapusManajerAdmin', { userId }); muatApp(); }
+}
+</script>
 </body>
 </html>
