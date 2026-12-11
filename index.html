@@ -20,10 +20,7 @@
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 md:p-8">
       <div class="flex items-center gap-3 mb-6">
         <div class="w-11 h-11 rounded-xl bg-red-600 text-white flex items-center justify-center text-lg shadow"><i class="fa-solid fa-store"></i></div>
-        <div>
-          <h1 class="font-extrabold text-lg text-slate-900">Koperasi Merah Putih</h1>
-          <p class="text-xs text-slate-500">Sistem Penjualan NIK, Kuota & AI</p>
-        </div>
+        <div><h1 class="font-extrabold text-lg text-slate-900">Koperasi Merah Putih</h1><p class="text-xs text-slate-500">Sistem Penjualan NIK, Kuota & AI</p></div>
       </div>
       <div class="flex bg-slate-100 p-1 rounded-xl mb-5">
         <button onclick="switchAuth('login')" id="tabLoginBtn" class="w-1/2 py-2 text-xs font-bold rounded-lg bg-white text-red-600 shadow-sm">Masuk</button>
@@ -37,6 +34,7 @@
       <form id="formRegister" onsubmit="handleRegister(event)" class="space-y-3 hidden">
         <input type="text" id="regKdkmp" required placeholder="Nama KDKMP" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm" />
         <input type="text" id="regManajer" required placeholder="Nama Manajer" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm" />
+        <input type="tel" id="regWa" required placeholder="No. WhatsApp (0812...)" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm" />
         <input type="email" id="regEmail" required placeholder="Email" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm" />
         <input type="password" id="regPass" required minlength="6" placeholder="Password (min. 6 karakter)" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm" />
         <button type="submit" id="btnReg" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl text-sm shadow-md">Daftar KDKMP Baru</button>
@@ -44,14 +42,27 @@
     </div>
   </div>
 
-  <!-- SKELETON LAZY LOADING -->
+  <!-- PENDING ACC SCREEN -->
+  <div id="pendingScreen" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-100">
+    <div class="bg-white max-w-md w-full rounded-2xl shadow-lg p-6 text-center space-y-4">
+      <div class="w-16 h-16 mx-auto rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl"><i class="fa-solid fa-hourglass-half"></i></div>
+      <h2 class="font-extrabold text-lg text-slate-900">Menunggu Persetujuan Super Admin</h2>
+      <p id="pendingInfo" class="text-xs text-slate-500 leading-relaxed"></p>
+      <div class="bg-slate-50 p-3 rounded-xl text-xs text-slate-600 text-left">
+        <p><i class="fa-solid fa-lock text-amber-500 mr-1.5"></i>Fitur Kasir, AI Scan, Stok, Warga & PDF terkunci sampai akun Anda di-ACC.</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="muatApp()" class="w-1/2 bg-red-600 text-white font-bold py-2.5 rounded-xl text-xs"><i class="fa-solid fa-rotate mr-1"></i> Cek Status ACC</button>
+        <button onclick="handleLogout()" class="w-1/2 bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-xs">Keluar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SKELETON -->
   <div id="skeletonScreen" class="hidden min-h-screen bg-slate-50">
     <div class="bg-red-600 h-16 w-full animate-pulse"></div>
     <div class="max-w-5xl mx-auto p-4 space-y-4 mt-2">
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 animate-pulse">
-        <div class="h-24 bg-white rounded-2xl"></div><div class="h-24 bg-white rounded-2xl"></div>
-        <div class="h-24 bg-white rounded-2xl"></div><div class="h-24 bg-white rounded-2xl"></div>
-      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 animate-pulse"><div class="h-24 bg-white rounded-2xl"></div><div class="h-24 bg-white rounded-2xl"></div><div class="h-24 bg-white rounded-2xl"></div><div class="h-24 bg-white rounded-2xl"></div></div>
       <div class="h-48 bg-white rounded-2xl animate-pulse"></div>
     </div>
   </div>
@@ -67,12 +78,12 @@
           </div>
           <p id="hdrUser" class="text-[11px] text-red-100 mt-0.5 truncate"></p>
         </div>
-        <button onclick="handleLogout()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5">
-          <i class="fa-solid fa-right-from-bracket"></i><span class="hidden sm:inline">Keluar</span>
-        </button>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="badgeKredit" class="hidden bg-white/20 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg"><i class="fa-solid fa-bolt mr-1 text-amber-300"></i><span id="valKredit">0</span> AI</span>
+          <button onclick="handleLogout()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5"><i class="fa-solid fa-right-from-bracket"></i><span class="hidden sm:inline">Keluar</span></button>
+        </div>
       </div>
 
-      <!-- Desktop Nav -->
       <div id="desktopNav" class="hidden md:flex max-w-5xl mx-auto px-4 gap-1 pb-2">
         <button onclick="bukaTab('dashboard')" class="nav-btn tenant-only px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-red-600 flex items-center gap-1.5" data-tab="dashboard"><i class="fa-solid fa-gauge-high"></i> Dashboard</button>
         <button onclick="bukaTab('kasir')" class="nav-btn tenant-only px-3 py-1.5 rounded-lg text-xs font-semibold text-red-100 flex items-center gap-1.5" data-tab="kasir"><i class="fa-solid fa-cash-register"></i> Kasir & AI</button>
@@ -103,8 +114,11 @@
       <!-- TAB KASIR & AI -->
       <div id="tab-kasir" class="tab-panel hidden grid md:grid-cols-2 gap-4">
         <div class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-red-100">
-          <h2 class="font-bold text-sm text-red-600 mb-1"><i class="fa-solid fa-camera mr-1"></i> 1. Scan 2 Foto Dokumen (AI)</h2>
-          <p class="text-xs text-slate-500 mb-3">Foto otomatis dikompres agar proses scan cepat.</p>
+          <div class="flex justify-between items-center mb-1">
+            <h2 class="font-bold text-sm text-red-600"><i class="fa-solid fa-camera mr-1"></i> 1. Scan 2 Foto (AI)</h2>
+            <span id="kreditTag" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700">Sisa Kredit: 0</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-3">Pakai AI membutuhkan 1 kredit/scan. Input manual sebelah kanan gratis.</p>
           <div class="grid grid-cols-2 gap-2 mb-3">
             <label class="border-2 border-dashed border-slate-200 rounded-xl p-3 text-center cursor-pointer hover:border-red-400 bg-slate-50">
               <i class="fa-solid fa-id-card text-red-500 text-lg mb-1"></i><span class="block text-xs font-bold">Foto KTP</span>
@@ -118,11 +132,11 @@
             </label>
           </div>
           <input type="text" id="catatanAI" placeholder="Catatan: misal beli gas 1 atau beras 2 pak" class="w-full border border-slate-200 rounded-xl p-2.5 text-sm mb-3" />
-          <button onclick="prosesAI()" id="btnAI" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Scan KTP & KK dengan AI</span></button>
+          <button onclick="prosesAI()" id="btnAI" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl text-sm flex items-center justify-center gap-2"><i class="fa-solid fa-wand-magic-sparkles"></i><span>Scan KTP & KK (1 Kredit AI)</span></button>
         </div>
 
         <div class="bg-white p-4 md:p-5 rounded-2xl shadow-sm border border-slate-100">
-          <h2 class="font-bold text-sm mb-3"><i class="fa-solid fa-receipt mr-1 text-red-600"></i> 2. Konfirmasi Transaksi</h2>
+          <h2 class="font-bold text-sm mb-3"><i class="fa-solid fa-receipt mr-1 text-red-600"></i> 2. Input / Konfirmasi Transaksi</h2>
           <form onsubmit="kirimTransaksi(event)" class="space-y-2.5">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <input type="text" id="nik" required maxlength="16" oninput="cekPelangganLama()" placeholder="NIK (16 Digit) *" class="border border-slate-200 rounded-xl p-2.5 text-sm" />
@@ -179,9 +193,7 @@
         <div class="flex flex-wrap justify-between items-center gap-2">
           <h2 class="font-bold text-sm">Riwayat & Export Laporan PDF</h2>
           <div class="flex gap-2">
-            <select id="periodePdf" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white">
-              <option value="hari_ini">Hari Ini</option><option value="bulan_ini">Bulan Ini</option><option value="semua">Semua</option>
-            </select>
+            <select id="periodePdf" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white"><option value="hari_ini">Hari Ini</option><option value="bulan_ini">Bulan Ini</option><option value="semua">Semua</option></select>
             <button id="btnPdf" onclick="downloadPDF()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5"><i class="fa-solid fa-file-pdf"></i><span>Download PDF</span></button>
           </div>
         </div>
@@ -191,20 +203,23 @@
       <!-- TAB TIM KASIR (MANAJER) -->
       <div id="tab-tim" class="tab-panel hidden bg-white p-4 rounded-2xl shadow-sm">
         <div class="flex justify-between items-center mb-3">
-          <div><h2 class="font-bold text-sm">Kelola Akun Kasir</h2><p class="text-[11px] text-slate-500">Akun kasir berbagi database KDKMP Anda.</p></div>
+          <div><h2 class="font-bold text-sm">Kelola Akun Kasir</h2><p class="text-[11px] text-slate-500">Akun kasir berbagi database & kredit AI KDKMP Anda.</p></div>
           <button onclick="modalTambahKasir()" class="bg-red-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl"><i class="fa-solid fa-user-plus mr-1"></i> Kasir</button>
         </div>
         <div id="listTim" class="space-y-2"></div>
       </div>
 
-      <!-- TAB SUPER ADMIN -->
+      <!-- TAB SUPER ADMIN (CRUD MANAJER + ACC + KREDIT AI) -->
       <div id="tab-master" class="tab-panel hidden bg-white p-4 rounded-2xl shadow-sm">
-        <h2 class="font-bold text-sm mb-3"><i class="fa-solid fa-crown text-red-600 mr-1.5"></i>Master Manajemen Semua User & KDKMP</h2>
-        <div id="listMasterUsers" class="space-y-2"></div>
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+          <div><h2 class="font-bold text-sm"><i class="fa-solid fa-crown text-red-600 mr-1.5"></i>Manajemen Akun KDKMP & Kredit AI</h2><p class="text-[11px] text-slate-500">ACC pendaftar baru, atur kredit AI, dan kelola semua akun.</p></div>
+          <button onclick="modalManajerAdmin()" class="bg-red-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl"><i class="fa-solid fa-plus mr-1"></i> Tambah Manajer</button>
+        </div>
+        <div id="listMasterUsers" class="space-y-2.5"></div>
       </div>
     </main>
 
-    <!-- MOBILE BOTTOM NAV -->
+    <!-- MOBILE NAV -->
     <nav id="mobileNav" class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex justify-around py-1.5 z-30">
       <button onclick="bukaTab('dashboard')" class="mob-btn tenant-only flex flex-col items-center gap-0.5 px-2 py-1 text-red-600" data-tab="dashboard"><i class="fa-solid fa-gauge-high text-base"></i><span class="text-[10px] font-bold">Home</span></button>
       <button onclick="bukaTab('kasir')" class="mob-btn tenant-only flex flex-col items-center gap-0.5 px-2 py-1 text-slate-400" data-tab="kasir"><i class="fa-solid fa-cash-register text-base"></i><span class="text-[10px] font-semibold">Kasir</span></button>
@@ -216,8 +231,8 @@
   </div>
 
   <script>
-    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzYRg3A9PwYDSO7nxHYMxgVwxhAa87q_juQhonyJDe6zv9GOB9zi8PTBlr0xB_qTjUf/exec';
-    let APP_DATA = { stok: [], pelanggan: [], aturanKuota: [], transaksiTerbaru: [], tim: [], allUsers: [], user: {}, ringkasan: {} };
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwXZPIXV4ebAAidar_dQjiM-Hk-6kg1LVGsqWJAMjEgg3wLTFsFzWhVJB1GK2Q_HEFC/exec';
+    let APP_DATA = { stok: [], pelanggan: [], aturanKuota: [], transaksiTerbaru: [], tim: [], allUsers: [], user: {}, ringkasan: {}, kreditAI: 0 };
 
     const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2500, timerProgressBar: true });
@@ -237,7 +252,8 @@
             prosesAI: 'prosesFotoDenganAI', cekKuota: 'cekKuotaPembelian', simpanTransaksi: 'simpanTransaksi',
             tambahBarang: 'tambahBarangBaru', editBarang: 'editBarang', hapusBarang: 'hapusBarang',
             simpanPelanggan: 'simpanPelangganManual', hapusPelanggan: 'hapusPelanggan',
-            simpanAturanKuota: 'simpanAturanKuota', tambahKasir: 'tambahKasir', ubahStatusUser: 'ubahStatusUser', generatePDF: 'generateLaporanPDF'
+            simpanAturanKuota: 'simpanAturanKuota', tambahKasir: 'tambahKasir', ubahStatusUser: 'ubahStatusUser',
+            accManajer: 'accManajer', simpanManajerAdmin: 'simpanManajerAdmin', hapusManajerAdmin: 'hapusManajerAdmin', generatePDF: 'generateLaporanPDF'
           };
           const runner = google.script.run.withSuccessHandler(resolve).withFailureHandler(e => reject(new Error(e.message)));
           if (action === 'login' || action === 'register') runner[fnMap[action]](payload);
@@ -271,9 +287,9 @@
 
     async function handleRegister(e) {
       e.preventDefault();
-      await withBtnLoading(btnReg, 'Membuat Database KDKMP...', async () => {
+      await withBtnLoading(btnReg, 'Mendaftarkan...', async () => {
         try {
-          const res = await callAPI('register', { nama_kdkmp: regKdkmp.value, nama_manajer: regManajer.value, email: regEmail.value, password: regPass.value });
+          const res = await callAPI('register', { nama_kdkmp: regKdkmp.value, nama_manajer: regManajer.value, no_wa: regWa.value, email: regEmail.value, password: regPass.value });
           Swal.fire('Berhasil', res.msg, 'success'); switchAuth('login');
         } catch (err) { Swal.fire('Gagal Daftar', err.message, 'error'); }
       });
@@ -292,16 +308,19 @@
 
       try {
         const res = await callAPI('getInitialData');
+        if (res.pending) {
+          skeletonScreen.classList.add('hidden'); authScreen.classList.add('hidden'); appScreen.classList.add('hidden');
+          pendingScreen.classList.remove('hidden');
+          pendingInfo.innerText = `Akun ${res.user.namaKdkmp} (${res.user.namaManajer}) sedang menunggu persetujuan Super Admin.`;
+          return;
+        }
+        pendingScreen.classList.add('hidden');
         localStorage.setItem('kdkmp_cache', JSON.stringify(res));
         terapkanData(res);
       } catch (err) {
         if (/AUTH_REQUIRED|illegal|openById|Database KDKMP/i.test(err.message)) {
-          localStorage.removeItem('kdkmp_token');
-          localStorage.removeItem('kdkmp_cache');
-          location.reload();
-        } else {
-          Toast.fire({ icon: 'error', title: err.message });
-        }
+          localStorage.removeItem('kdkmp_token'); localStorage.removeItem('kdkmp_cache'); location.reload();
+        } else Toast.fire({ icon: 'error', title: err.message });
       }
     }
 
@@ -311,17 +330,23 @@
       hdrKdkmp.innerText = res.user.namaKdkmp;
       hdrUser.innerText = `${res.user.namaManajer} • ${res.user.role}`;
 
-      const isSuper = res.user.role === 'Super Admin';
-      const isManajer = res.user.role === 'Manajer';
+      const isSuper = res.user.role === 'Super Admin', isManajer = res.user.role === 'Manajer';
       document.querySelectorAll('.tenant-only').forEach(el => el.classList.toggle('hidden', isSuper));
       navMasterDesktop.classList.toggle('hidden', !isSuper);
       navTimDesktop.classList.toggle('hidden', !isManajer);
       navTimMobile.classList.toggle('hidden', !isManajer);
       btnTambahStok.classList.toggle('hidden', !isManajer);
       formTambahKuota.classList.toggle('hidden', !isManajer);
+      badgeKredit.classList.toggle('hidden', isSuper);
 
       if (isSuper) { bukaTab('master'); renderMaster(); return; }
+      updateTampilanKredit(res.kreditAI || 0);
       renderDashboard(); renderSemua();
+    }
+
+    function updateTampilanKredit(k) {
+      valKredit.innerText = k;
+      kreditTag.innerText = `Sisa Kredit: ${k}`;
     }
 
     function renderDashboard() {
@@ -331,34 +356,70 @@
       kpiOmzetBulan.innerText = 'Rp' + (r.omzetBulanIni || 0).toLocaleString('id-ID');
       kpiWarga.innerText = (APP_DATA.pelanggan || []).length;
 
-      const g = r.grafik7Hari || [];
-      const maxVal = Math.max(1, ...g.map(x => x.total));
-      grafik7Hari.innerHTML = g.map(x => {
-        const h = Math.max(8, Math.round((x.total / maxVal) * 100));
-        return `<div class="flex-1 flex flex-col items-center gap-1 h-full justify-end">
-          <div class="w-full bg-red-500 rounded-t-lg transition-all" style="height:${h}%" title="Rp${x.total.toLocaleString('id-ID')}"></div>
-          <span class="text-[10px] text-slate-500">${esc(x.label)}</span>
-        </div>`;
-      }).join('');
+      const g = r.grafik7Hari || [], maxVal = Math.max(1, ...g.map(x => x.total));
+      grafik7Hari.innerHTML = g.map(x => `<div class="flex-1 flex flex-col items-center gap-1 h-full justify-end"><div class="w-full bg-red-500 rounded-t-lg" style="height:${Math.max(8, Math.round((x.total / maxVal) * 100))}%"></div><span class="text-[10px] text-slate-500">${esc(x.label)}</span></div>`).join('');
 
       const tipis = APP_DATA.stok.filter(b => b.stok <= 10);
-      listStokMenipis.innerHTML = tipis.length
-        ? tipis.map(b => `<div class="flex justify-between p-2 rounded-lg bg-red-50 text-red-700 font-semibold"><span>${esc(b.nama)}</span><span>Sisa ${b.stok} ${esc(b.satuan)}</span></div>`).join('')
-        : '<p class="text-slate-400">Semua stok aman.</p>';
+      listStokMenipis.innerHTML = tipis.length ? tipis.map(b => `<div class="flex justify-between p-2 rounded-lg bg-red-50 text-red-700 font-semibold"><span>${esc(b.nama)}</span><span>Sisa ${b.stok} ${esc(b.satuan)}</span></div>`).join('') : '<p class="text-slate-400">Semua stok aman.</p>';
     }
 
     function renderMaster() {
       listMasterUsers.innerHTML = (APP_DATA.allUsers || []).map(u => `
-        <div class="border border-slate-100 rounded-xl p-3 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="border border-slate-100 rounded-xl p-3.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-slate-50/40">
           <div>
-            <p class="font-bold text-sm">${esc(u.kdkmp)} <span class="text-[10px] px-2 py-0.5 rounded bg-red-50 text-red-600">${esc(u.role)}</span></p>
-            <p class="text-slate-500">${esc(u.nama)} • ${esc(u.email)}</p>
+            <p class="font-bold text-sm text-slate-900">${esc(u.kdkmp)} <span class="text-[10px] px-2 py-0.5 rounded bg-red-50 text-red-600">${esc(u.role)}</span></p>
+            <p class="text-slate-600">${esc(u.nama)} • ${esc(u.email)} ${u.noWa ? `• WA: ${esc(u.noWa)}` : ''}</p>
+            ${u.role === 'Manajer' ? `<p class="text-amber-700 font-semibold mt-0.5"><i class="fa-solid fa-bolt mr-1"></i>Kredit AI: ${u.kreditAI}</p>` : ''}
           </div>
-          <div class="flex items-center gap-2">
-            <span class="px-2 py-1 rounded-lg font-bold ${u.status === 'Aktif' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${esc(u.status)}</span>
-            ${u.role !== 'Super Admin' ? `<button onclick="toggleStatusTim(this, '${esc(u.id)}')" class="px-3 py-1.5 bg-slate-800 text-white rounded-lg font-semibold">Ubah Status</button>` : ''}
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="px-2 py-1 rounded-lg font-bold ${u.status === 'Aktif' ? 'bg-emerald-100 text-emerald-700' : u.status === 'Pending' ? 'bg-amber-100 text-amber-700' : 'bg-slate-200 text-slate-600'}">${esc(u.status)}</span>
+            ${u.status === 'Pending' ? `<button onclick="prosesAccManajer('${esc(u.id)}','${esc(u.kdkmp)}')" class="px-3 py-1.5 bg-emerald-600 text-white rounded-lg font-bold"><i class="fa-solid fa-check mr-1"></i>ACC</button>` : ''}
+            ${u.role === 'Manajer' ? `<button onclick='modalManajerAdmin(${JSON.stringify(u)})' class="px-2.5 py-1.5 bg-slate-200 rounded-lg font-bold"><i class="fa-solid fa-pen"></i></button><button onclick="konfirmasiHapusManajer('${esc(u.id)}','${esc(u.kdkmp)}')" class="px-2.5 py-1.5 bg-red-100 text-red-700 rounded-lg font-bold"><i class="fa-solid fa-trash"></i></button>` : ''}
           </div>
         </div>`).join('');
+    }
+
+    async function prosesAccManajer(userId, kdkmp) {
+      const { value: kredit } = await Swal.fire({
+        title: `ACC ${kdkmp}?`, input: 'number', inputLabel: 'Kredit AI Awal (isi 0 jika paket gratis tanpa AI)',
+        inputValue: 20, showCancelButton: true, confirmButtonColor: '#059669', confirmButtonText: 'ACC & Kirim Email'
+      });
+      if (kredit === undefined) return;
+      Swal.fire({ title: 'Memproses ACC & Membuat Database...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try {
+        const res = await callAPI('accManajer', { userId, kredit_ai: kredit });
+        if (res.waUrl) {
+          const wa = await Swal.fire({ title: 'Berhasil Di-ACC!', text: res.msg, icon: 'success', showCancelButton: true, confirmButtonText: 'Kirim Notif WhatsApp', cancelButtonText: 'Tutup', confirmButtonColor: '#16a34a' });
+          if (wa.isConfirmed) window.open(res.waUrl, '_blank');
+        } else { Swal.fire('Berhasil', res.msg, 'success'); }
+        muatApp();
+      } catch (e) { Swal.fire('Gagal', e.message, 'error'); }
+    }
+
+    async function modalManajerAdmin(u = null) {
+      const { value: v } = await Swal.fire({
+        title: u ? 'Edit Manajer KDKMP' : 'Tambah Manajer Baru',
+        html: `
+          <input id="swKdkmp" class="swal2-input text-sm" value="${esc(u?.kdkmp)}" placeholder="Nama KDKMP *">
+          <input id="swNama" class="swal2-input text-sm" value="${esc(u?.nama)}" placeholder="Nama Manajer *">
+          <input id="swWa" class="swal2-input text-sm" value="${esc(u?.noWa)}" placeholder="No. WhatsApp (628...) *">
+          ${u ? '' : '<input id="swEmail" type="email" class="swal2-input text-sm" placeholder="Email *"><input id="swPass" type="password" class="swal2-input text-sm" placeholder="Password (min. 6) *">'}
+          <input id="swKredit" type="number" class="swal2-input text-sm" value="${u ? u.kreditAI : 20}" placeholder="Kredit AI">
+          ${u ? `<select id="swStatus" class="swal2-input text-sm"><option value="Aktif" ${u.status==='Aktif'?'selected':''}>Aktif</option><option value="Nonaktif" ${u.status==='Nonaktif'?'selected':''}>Nonaktif</option></select>` : ''}`,
+        confirmButtonText: 'Simpan', confirmButtonColor: '#dc2626', showCancelButton: true,
+        preConfirm: () => ({ userId: u?.id, nama_kdkmp: swKdkmp.value, nama_manajer: swNama.value, no_wa: swWa.value, email: document.getElementById('swEmail')?.value, password: document.getElementById('swPass')?.value, kredit_ai: swKredit.value, status: document.getElementById('swStatus')?.value })
+      });
+      if (!v) return;
+      Swal.fire({ title: 'Menyimpan...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+      try { const r = await callAPI('simpanManajerAdmin', v); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); }
+      catch (e) { Swal.fire('Gagal', e.message, 'error'); }
+    }
+
+    async function konfirmasiHapusManajer(userId, kdkmp) {
+      const c = await Swal.fire({ title: `Hapus ${kdkmp}?`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626', confirmButtonText: 'Hapus' });
+      if (!c.isConfirmed) return;
+      try { const r = await callAPI('hapusManajerAdmin', { userId }); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); }
+      catch (e) { Swal.fire('Gagal', e.message, 'error'); }
     }
 
     function renderSemua() {
@@ -366,58 +427,20 @@
       const opts = APP_DATA.stok.map(b => `<option value="${esc(b.kode)}">${esc(b.nama)} — Rp${b.harga.toLocaleString('id-ID')} (${b.stok})</option>`).join('');
       kode_barang.innerHTML = opts; kKode.innerHTML = opts;
 
-      listStok.innerHTML = APP_DATA.stok.map(b => `
-        <div class="border border-slate-100 rounded-xl p-3 flex justify-between items-center bg-slate-50/50 gap-2">
-          <div class="min-w-0"><p class="font-bold text-sm truncate">${esc(b.nama)}</p><p class="text-xs text-slate-500">${esc(b.kode)} • Rp${b.harga.toLocaleString('id-ID')} • <span class="font-bold ${b.stok <= 5 ? 'text-red-600' : 'text-emerald-600'}">${b.stok} ${esc(b.satuan)}</span></p></div>
-          ${isManajer ? `<div class="flex gap-1 shrink-0"><button onclick='modalEditStok(${JSON.stringify(b)})' class="px-2.5 py-1.5 bg-slate-200 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-pen"></i></button><button onclick="konfirmasiHapusStok('${esc(b.kode)}','${esc(b.nama)}')" class="px-2.5 py-1.5 bg-red-100 text-red-700 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-trash"></i></button></div>` : ''}
-        </div>`).join('');
-
-      listKuota.innerHTML = APP_DATA.aturanKuota.map(k => `
-        <div class="border border-slate-100 rounded-xl p-3 text-xs flex justify-between items-center gap-2">
-          <div><p class="font-bold">${esc(k.kode)} • ${esc(k.kategori)}</p><p class="text-slate-500">${esc(k.ket || `Maks ${k.maks} per ${k.hari} hari`)}</p></div>
-          <span class="bg-red-50 text-red-600 font-bold px-2.5 py-1 rounded-lg shrink-0">${esc(k.dasar)}</span>
-        </div>`).join('');
-
+      listStok.innerHTML = APP_DATA.stok.map(b => `<div class="border border-slate-100 rounded-xl p-3 flex justify-between items-center bg-slate-50/50 gap-2"><div class="min-w-0"><p class="font-bold text-sm truncate">${esc(b.nama)}</p><p class="text-xs text-slate-500">${esc(b.kode)} • Rp${b.harga.toLocaleString('id-ID')} • <span class="font-bold ${b.stok <= 5 ? 'text-red-600' : 'text-emerald-600'}">${b.stok} ${esc(b.satuan)}</span></p></div>${isManajer ? `<div class="flex gap-1 shrink-0"><button onclick='modalEditStok(${JSON.stringify(b)})' class="px-2.5 py-1.5 bg-slate-200 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-pen"></i></button><button onclick="konfirmasiHapusStok('${esc(b.kode)}','${esc(b.nama)}')" class="px-2.5 py-1.5 bg-red-100 text-red-700 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-trash"></i></button></div>` : ''}</div>`).join('');
+      listKuota.innerHTML = APP_DATA.aturanKuota.map(k => `<div class="border border-slate-100 rounded-xl p-3 text-xs flex justify-between items-center gap-2"><div><p class="font-bold">${esc(k.kode)} • ${esc(k.kategori)}</p><p class="text-slate-500">${esc(k.ket || `Maks ${k.maks} per ${k.hari} hari`)}</p></div><span class="bg-red-50 text-red-600 font-bold px-2.5 py-1 rounded-lg shrink-0">${esc(k.dasar)}</span></div>`).join('');
       renderPelanggan();
-      listLaporan.innerHTML = APP_DATA.transaksiTerbaru.map(t => `
-        <div class="border border-slate-100 rounded-xl p-3 text-xs flex justify-between items-center gap-2">
-          <div class="min-w-0"><p class="font-bold truncate">${esc(t.nama)} <span class="text-slate-400 font-normal">(${esc(t.nik)})</span></p><p class="text-slate-500">${esc(t.tanggal)} • ${esc(t.barang)} (${t.qty}x)</p></div>
-          <p class="font-extrabold text-red-600 shrink-0">Rp${t.total.toLocaleString('id-ID')}</p>
-        </div>`).join('');
+      listLaporan.innerHTML = APP_DATA.transaksiTerbaru.map(t => `<div class="border border-slate-100 rounded-xl p-3 text-xs flex justify-between items-center gap-2"><div class="min-w-0"><p class="font-bold truncate">${esc(t.nama)} <span class="text-slate-400 font-normal">(${esc(t.nik)})</span></p><p class="text-slate-500">${esc(t.tanggal)} • ${esc(t.barang)} (${t.qty}x)</p></div><p class="font-extrabold text-red-600 shrink-0">Rp${t.total.toLocaleString('id-ID')}</p></div>`).join('');
 
       if (isManajer) {
-        listTim.innerHTML = (APP_DATA.tim || []).map(u => `
-          <div class="border border-slate-100 rounded-xl p-3 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div><p class="font-bold text-sm">${esc(u.nama)} <span class="text-[10px] px-2 py-0.5 rounded bg-red-50 text-red-600">${esc(u.role)}</span></p><p class="text-slate-500">${esc(u.email)}</p></div>
-            <div class="flex items-center gap-2">
-              <span class="px-2 py-1 rounded-lg font-bold ${u.status === 'Aktif' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${esc(u.status)}</span>
-              ${u.id !== APP_DATA.user.userId ? `<button onclick="toggleStatusTim(this, '${esc(u.id)}')" class="px-3 py-1.5 bg-slate-800 text-white rounded-lg font-semibold">Ubah Status</button>` : ''}
-            </div>
-          </div>`).join('');
+        listTim.innerHTML = (APP_DATA.tim || []).map(u => `<div class="border border-slate-100 rounded-xl p-3 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div><p class="font-bold text-sm">${esc(u.nama)} <span class="text-[10px] px-2 py-0.5 rounded bg-red-50 text-red-600">${esc(u.role)}</span></p><p class="text-slate-500">${esc(u.email)}</p></div><div class="flex items-center gap-2"><span class="px-2 py-1 rounded-lg font-bold ${u.status === 'Aktif' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${esc(u.status)}</span>${u.id !== APP_DATA.user.userId ? `<button onclick="toggleStatusTim(this, '${esc(u.id)}')" class="px-3 py-1.5 bg-slate-800 text-white rounded-lg font-semibold">Ubah Status</button>` : ''}</div></div>`).join('');
       }
     }
 
     function renderPelanggan() {
-      const isManajer = APP_DATA.user.role === 'Manajer';
-      const q = (cariPelanggan.value || '').toLowerCase();
+      const isManajer = APP_DATA.user.role === 'Manajer', q = (cariPelanggan.value || '').toLowerCase();
       const list = APP_DATA.pelanggan.filter(p => p.nik.includes(q) || p.no_kk.includes(q) || p.nama.toLowerCase().includes(q));
-      listPelanggan.innerHTML = list.length ? list.map(p => `
-        <div class="border border-slate-100 rounded-xl p-3.5 text-xs flex flex-col justify-between gap-2.5 bg-slate-50/40">
-          <div>
-            <div class="flex justify-between items-start gap-2"><p class="font-bold text-sm text-slate-900">${esc(p.nama)}</p><span class="text-[10px] bg-red-50 text-red-600 font-semibold px-2 py-0.5 rounded-md shrink-0">${esc(p.kategori)}</span></div>
-            <p class="text-slate-600 font-mono mt-1 break-all">NIK: ${esc(p.nik)}</p><p class="text-slate-500 font-mono break-all">KK: ${esc(p.no_kk || '-')}</p>
-          </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-            <div class="flex gap-2">
-              ${p.fotoKtp ? `<a href="${esc(p.fotoKtp)}" target="_blank" class="px-2.5 py-1 bg-red-50 text-red-600 rounded-lg font-bold">KTP</a>` : ''}
-              ${p.fotoKk ? `<a href="${esc(p.fotoKk)}" target="_blank" class="px-2.5 py-1 bg-blue-50 text-blue-600 rounded-lg font-bold">KK</a>` : ''}
-            </div>
-            <div class="flex gap-1.5 ml-auto">
-              <button onclick='modalPelanggan(${JSON.stringify(p)})' class="px-2.5 py-1.5 bg-slate-200 rounded-lg font-bold">Edit</button>
-              ${isManajer ? `<button onclick="konfirmasiHapusPelanggan('${esc(p.nik)}','${esc(p.nama)}')" class="px-2.5 py-1.5 bg-red-100 text-red-700 rounded-lg font-bold"><i class="fa-solid fa-trash"></i></button>` : ''}
-            </div>
-          </div>
-        </div>`).join('') : '<p class="text-xs text-slate-400 col-span-2 text-center py-6">Data warga kosong.</p>';
+      listPelanggan.innerHTML = list.length ? list.map(p => `<div class="border border-slate-100 rounded-xl p-3.5 text-xs flex flex-col justify-between gap-2.5 bg-slate-50/40"><div><div class="flex justify-between items-start gap-2"><p class="font-bold text-sm text-slate-900">${esc(p.nama)}</p><span class="text-[10px] bg-red-50 text-red-600 font-semibold px-2 py-0.5 rounded-md shrink-0">${esc(p.kategori)}</span></div><p class="text-slate-600 font-mono mt-1 break-all">NIK: ${esc(p.nik)}</p><p class="text-slate-500 font-mono break-all">KK: ${esc(p.no_kk || '-')}</p></div><div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100"><div class="flex gap-2">${p.fotoKtp ? `<a href="${esc(p.fotoKtp)}" target="_blank" class="px-2.5 py-1 bg-red-50 text-red-600 rounded-lg font-bold">KTP</a>` : ''}${p.fotoKk ? `<a href="${esc(p.fotoKk)}" target="_blank" class="px-2.5 py-1 bg-blue-50 text-blue-600 rounded-lg font-bold">KK</a>` : ''}</div><div class="flex gap-1.5 ml-auto"><button onclick='modalPelanggan(${JSON.stringify(p)})' class="px-2.5 py-1.5 bg-slate-200 rounded-lg font-bold">Edit</button>${isManajer ? `<button onclick="konfirmasiHapusPelanggan('${esc(p.nik)}','${esc(p.nama)}')" class="px-2.5 py-1.5 bg-red-100 text-red-700 rounded-lg font-bold"><i class="fa-solid fa-trash"></i></button>` : ''}</div></div></div>`).join('') : '<p class="text-xs text-slate-400 col-span-2 text-center py-6">Data warga kosong.</p>';
     }
 
     async function downloadPDF() {
@@ -427,8 +450,7 @@
           const bytes = Uint8Array.from(atob(res.base64), c => c.charCodeAt(0));
           const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
           const a = document.createElement('a'); a.href = url; a.download = res.filename; a.click();
-          URL.revokeObjectURL(url);
-          Toast.fire({ icon: 'success', title: 'Laporan PDF diunduh!' });
+          URL.revokeObjectURL(url); Toast.fire({ icon: 'success', title: 'Laporan PDF diunduh!' });
         } catch (err) { Swal.fire('Gagal PDF', err.message, 'error'); }
       });
     }
@@ -442,15 +464,12 @@
 
     async function modalTambahKasir() {
       const { value: v } = await Swal.fire({
-        title: 'Tambah Akun Kasir',
-        html: `<input id="swNama" class="swal2-input text-sm" placeholder="Nama Petugas *"><input id="swEmail" type="email" class="swal2-input text-sm" placeholder="Email Login *"><input id="swPass" type="password" class="swal2-input text-sm" placeholder="Password (min. 6) *">`,
+        title: 'Tambah Akun Kasir', html: `<input id="swNama" class="swal2-input text-sm" placeholder="Nama Petugas *"><input id="swEmail" type="email" class="swal2-input text-sm" placeholder="Email *"><input id="swPass" type="password" class="swal2-input text-sm" placeholder="Password (min. 6) *">`,
         confirmButtonText: 'Buat Akun', confirmButtonColor: '#dc2626', showCancelButton: true,
         preConfirm: () => ({ nama_petugas: swNama.value, email: swEmail.value, password: swPass.value })
       });
       if (!v) return;
-      Swal.fire({ title: 'Menyimpan...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      try { const r = await callAPI('tambahKasir', v); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); }
-      catch (e) { Swal.fire('Gagal', e.message, 'error'); }
+      try { const r = await callAPI('tambahKasir', v); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); } catch (e) { Swal.fire('Gagal', e.message, 'error'); }
     }
 
     async function modalTambahStok() {
@@ -460,9 +479,7 @@
         preConfirm: () => ({ kode: swKode.value, nama: swNama.value, harga: swHarga.value, stok: swStok.value, satuan: swSatuan.value })
       });
       if (!v) return;
-      Swal.fire({ title: 'Menyimpan...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      try { const r = await callAPI('tambahBarang', v); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); }
-      catch (e) { Swal.fire('Gagal', e.message, 'error'); }
+      try { const r = await callAPI('tambahBarang', v); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); } catch (e) { Swal.fire('Gagal', e.message, 'error'); }
     }
 
     async function modalEditStok(b) {
@@ -472,17 +489,13 @@
         preConfirm: () => ({ kode: b.kode, nama: swNama.value, harga: swHarga.value, stok: swStok.value, satuan: swSatuan.value })
       });
       if (!v) return;
-      Swal.fire({ title: 'Memperbarui...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      try { const r = await callAPI('editBarang', v); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); }
-      catch (e) { Swal.fire('Gagal', e.message, 'error'); }
+      try { const r = await callAPI('editBarang', v); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); } catch (e) { Swal.fire('Gagal', e.message, 'error'); }
     }
 
     async function konfirmasiHapusStok(kode, nama) {
       const c = await Swal.fire({ title: `Hapus ${nama}?`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626', confirmButtonText: 'Hapus' });
       if (!c.isConfirmed) return;
-      Swal.fire({ title: 'Menghapus...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      try { const r = await callAPI('hapusBarang', { kode }); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); }
-      catch (e) { Swal.fire('Gagal', e.message, 'error'); }
+      try { const r = await callAPI('hapusBarang', { kode }); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); } catch (e) { Swal.fire('Gagal', e.message, 'error'); }
     }
 
     async function modalPelanggan(p = null) {
@@ -493,30 +506,20 @@
         preConfirm: () => ({ nik: swNik.value, nama: swNama.value, no_kk: swKk.value, alamat: swAlamat.value, hp: swHp.value })
       });
       if (!v) return;
-      Swal.fire({ title: 'Menyimpan...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      try { const r = await callAPI('simpanPelanggan', v); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); }
-      catch (e) { Swal.fire('Gagal', e.message, 'error'); }
+      try { const r = await callAPI('simpanPelanggan', v); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); } catch (e) { Swal.fire('Gagal', e.message, 'error'); }
     }
 
     async function konfirmasiHapusPelanggan(nik, nama) {
       const c = await Swal.fire({ title: `Hapus ${nama}?`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626', confirmButtonText: 'Hapus' });
       if (!c.isConfirmed) return;
-      Swal.fire({ title: 'Menghapus...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-      try { const r = await callAPI('hapusPelanggan', { nik }); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); }
-      catch (e) { Swal.fire('Gagal', e.message, 'error'); }
+      try { const r = await callAPI('hapusPelanggan', { nik }); Toast.fire({ icon: 'success', title: r.msg }); muatApp(); } catch (e) { Swal.fire('Gagal', e.message, 'error'); }
     }
 
     function bukaTab(nama) {
       document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
       document.getElementById('tab-' + nama).classList.remove('hidden');
-      document.querySelectorAll('.nav-btn').forEach(b => {
-        if (b.classList.contains('hidden') && b.dataset.tab !== nama) return;
-        b.className = b.dataset.tab === nama ? 'nav-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-red-600 flex items-center gap-1.5' : 'nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-red-100 flex items-center gap-1.5';
-      });
-      document.querySelectorAll('.mob-btn').forEach(b => {
-        if (b.classList.contains('hidden') && b.dataset.tab !== nama) return;
-        b.className = b.dataset.tab === nama ? 'mob-btn flex flex-col items-center gap-0.5 px-2 py-1 text-red-600' : 'mob-btn flex flex-col items-center gap-0.5 px-2 py-1 text-slate-400';
-      });
+      document.querySelectorAll('.nav-btn').forEach(b => { if (!b.classList.contains('hidden') || b.dataset.tab === nama) b.className = b.dataset.tab === nama ? 'nav-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-red-600 flex items-center gap-1.5' : 'nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-red-100 flex items-center gap-1.5'; });
+      document.querySelectorAll('.mob-btn').forEach(b => { if (!b.classList.contains('hidden') || b.dataset.tab === nama) b.className = b.dataset.tab === nama ? 'mob-btn flex flex-col items-center gap-0.5 px-2 py-1 text-red-600' : 'mob-btn flex flex-col items-center gap-0.5 px-2 py-1 text-slate-400'; });
     }
 
     function updateFileLabel(inputId, lblId) { const f = document.getElementById(inputId).files[0]; document.getElementById(lblId).innerText = f ? f.name : 'Ketuk untuk foto'; }
@@ -526,8 +529,8 @@
       const img = new Image(), url = URL.createObjectURL(file);
       img.onload = () => {
         URL.revokeObjectURL(url);
-        const scale = img.width > 1200 ? 1200 / img.width : 1;
-        const c = document.createElement('canvas'); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+        const scale = img.width > 1200 ? 1200 / img.width : 1, c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
         resolve({ base64: c.toDataURL('image/jpeg', 0.78).split(',')[1], mime: 'image/jpeg' });
       };
@@ -546,14 +549,15 @@
           if (res.alamat) alamat.value = res.alamat; if (res.kode_barang) kode_barang.value = res.kode_barang;
           if (res.qty) qty.value = res.qty; if (res.kategori_pembeli) kategori.value = res.kategori_pembeli;
           fotoKtpUrl.value = res.fotoKtpUrl || ''; fotoKkUrl.value = res.fotoKkUrl || '';
-          Toast.fire({ icon: 'success', title: 'Data berhasil diekstrak!' });
+          if (res.sisaKredit !== undefined) updateTampilanKredit(res.sisaKredit);
+          Toast.fire({ icon: 'success', title: 'Data diekstrak! (-1 Kredit AI)' });
           cekJatahSekarang();
-        } catch (err) { Swal.fire('Gagal Scan AI', err.message, 'error'); }
+        } catch (err) { Swal.fire('Scan AI Gagal', err.message, 'error'); }
       });
     }
 
     async function cekJatahSekarang() {
-      await withBtnLoading(btnCekKuota, 'Mengecek Kuota...', async () => {
+      await withBtnLoading(btnCekKuota, 'Mengecek...', async () => {
         try {
           const res = await callAPI('cekKuota', { nik: nik.value, no_kk: no_kk.value, kode_barang: kode_barang.value, kategori: kategori.value, qty: qty.value });
           boxKuota.classList.remove('hidden');
@@ -585,10 +589,8 @@
     async function simpanKuota(e) {
       e.preventDefault();
       await withBtnLoading(btnTambahKuota, 'Menyimpan...', async () => {
-        try {
-          const r = await callAPI('simpanAturanKuota', { kode_barang: kKode.value, dasar_kuota: kDasar.value, kategori: kKat.value, maks_qty: kMaks.value, periode_hari: kHari.value });
-          Toast.fire({ icon: 'success', title: r.msg }); e.target.reset(); muatApp();
-        } catch (err) { Swal.fire('Gagal', err.message, 'error'); }
+        try { const r = await callAPI('simpanAturanKuota', { kode_barang: kKode.value, dasar_kuota: kDasar.value, kategori: kKat.value, maks_qty: kMaks.value, periode_hari: kHari.value }); Toast.fire({ icon: 'success', title: r.msg }); e.target.reset(); muatApp(); }
+        catch (err) { Swal.fire('Gagal', err.message, 'error'); }
       });
     }
 
