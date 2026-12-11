@@ -295,8 +295,13 @@
         localStorage.setItem('kdkmp_cache', JSON.stringify(res));
         terapkanData(res);
       } catch (err) {
-        if (err.message.includes('AUTH_REQUIRED')) { localStorage.removeItem('kdkmp_token'); location.reload(); }
-        else Toast.fire({ icon: 'error', title: err.message });
+        if (/AUTH_REQUIRED|illegal|openById|Database KDKMP/i.test(err.message)) {
+          localStorage.removeItem('kdkmp_token');
+          localStorage.removeItem('kdkmp_cache');
+          location.reload();
+        } else {
+          Toast.fire({ icon: 'error', title: err.message });
+        }
       }
     }
 

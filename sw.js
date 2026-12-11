@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kdkmp-pos-v1';
+const CACHE_NAME = 'kdkmp-pos-v2';
 const ASSETS = ['/', '/index.html', '/manifest.json'];
 
 self.addEventListener('install', e => {
