@@ -406,7 +406,7 @@
 </div>
 
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycbzYWr5Ilvp1vsSLASGAT_RiGFnZKgWBM6Kc-2vIx0sznRZ48FUE_6ucez-PK7-USqaT/exec'; // <-- Ganti dengan URL /exec Apps Script Anda
+const API_URL = 'https://script.google.com/macros/s/AKfycbxcQTzE156Hno9a5VT7inL7uKYpARChwNWFxwj8vJOUJUViGxfJ1v5KUYBCHLMLyDHp/exec'; // <-- Ganti dengan URL /exec Apps Script Anda
 
 const SwalModern = Swal.mixin({
   customClass: {
@@ -708,16 +708,22 @@ async function lihatFotoAman(urlOrId, judul) {
   SwalModern.fire({ title: 'Memuat ' + judul + '...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
   try {
     const res = await api('getFotoDokumen', { url: urlOrId });
+    const namaFile = res.namaFile || (judul.replace(/[^a-zA-Z0-9_-]/g, '_') + '.jpg');
     SwalModern.fire({
       title: judul,
-      html: `<img src="${res.dataUrl}" alt="${esc(judul)}" class="w-full max-h-[65vh] object-contain rounded-2xl border border-slate-100 bg-slate-50" />`,
+      html: `
+        <div class="space-y-3">
+          <img src="${res.dataUrl}" alt="${esc(judul)}" class="w-full max-h-[60vh] object-contain rounded-2xl border border-slate-100 bg-slate-50" />
+          <a href="${res.dataUrl}" download="${esc(namaFile)}" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white text-xs font-bold transition">
+            <i class="fa-solid fa-download"></i> Download Foto
+          </a>
+        </div>`,
       confirmButtonText: 'Tutup'
     });
   } catch (err) {
     SwalModern.fire('Gagal Membuka Foto', err.message, 'error');
   }
 }
-
 // ==================== DASHBOARD ====================
 
 function renderDashboard() {
