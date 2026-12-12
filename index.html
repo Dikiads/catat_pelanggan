@@ -27,8 +27,17 @@
 </head>
 <body class="pb-20 md:pb-6">
 
+<!-- ==================== SCREEN LOADING ==================== -->
+<div id="screenLoading" class="hidden min-h-screen flex flex-col items-center justify-center p-4 bg-slate-50">
+  <div class="w-14 h-14 rounded-2xl bg-red-600 text-white flex items-center justify-center text-2xl shadow-lg shadow-red-200 mb-3 animate-pulse">
+    <i class="fa-solid fa-store"></i>
+  </div>
+  <div class="text-sm font-extrabold text-slate-800">Memuat KDKMP POS...</div>
+  <div class="text-xs text-slate-400 mt-1"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Menyinkronkan sesi</div>
+</div>
+
 <!-- ==================== SCREEN AUTH ==================== -->
-<div id="screenAuth" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-red-50 via-white to-slate-100">
+<div id="screenAuth" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-red-50 via-white to-slate-100">
   <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-100 p-6 md:p-8">
     <div class="text-center mb-6">
       <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-red-600 text-white text-2xl font-extrabold shadow-lg shadow-red-200 mb-3">
@@ -196,8 +205,8 @@
       <div class="bg-white p-4 md:p-5 rounded-2xl border border-slate-100 shadow-sm space-y-4">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="font-extrabold text-base text-slate-900"><i class="fa-solid fa-camera text-red-600 mr-1.5"></i>Scan KTP & KK Otomatis (AI)</h2>
-            <p class="text-xs text-slate-500">Pilih Kamera atau Galeri HP, AI mengisi NIK, Nama, dan No. KK otomatis (1 Kredit AI).</p>
+            <h2 class="font-extrabold text-base text-slate-900"><i class="fa-solid fa-camera text-red-600 mr-1.5"></i>Scan KTP & KK Otomatis</h2>
+            <!-- <p class="text-xs text-slate-500">Pilih Kamera atau Galeri HP, AI mengisi NIK, Nama, dan No. KK otomatis (1 Kredit AI).</p> -->
           </div>
           <button onclick="resetFormKasir()" class="text-xs font-semibold text-slate-500 hover:text-red-600">Reset</button>
         </div>
@@ -210,11 +219,11 @@
             </div>
             <div class="flex gap-2 justify-center">
               <label class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-[11px] font-bold cursor-pointer">
-                <i class="fa-solid fa-camera mr-1"></i>Kamera
+                <i class="fa-solid fa-camera mr-1"></i>
                 <input type="file" accept="image/*" capture="environment" class="hidden" onchange="previewFoto(this, 'ktp')" />
               </label>
               <label class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer">
-                <i class="fa-solid fa-images mr-1"></i>Galeri
+                <i class="fa-solid fa-images mr-1"></i>
                 <input type="file" accept="image/*" class="hidden" onchange="previewFoto(this, 'ktp')" />
               </label>
             </div>
@@ -227,11 +236,11 @@
             </div>
             <div class="flex gap-2 justify-center">
               <label class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-[11px] font-bold cursor-pointer">
-                <i class="fa-solid fa-camera mr-1"></i>Kamera
+                <i class="fa-solid fa-camera mr-1"></i>
                 <input type="file" accept="image/*" capture="environment" class="hidden" onchange="previewFoto(this, 'kk')" />
               </label>
               <label class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-[11px] font-bold cursor-pointer">
-                <i class="fa-solid fa-images mr-1"></i>Galeri
+                <i class="fa-solid fa-images mr-1"></i>
                 <input type="file" accept="image/*" class="hidden" onchange="previewFoto(this, 'kk')" />
               </label>
             </div>
@@ -241,7 +250,7 @@
         <div class="flex flex-col sm:flex-row gap-2">
           <input id="aiCatatan" type="text" placeholder="Catatan pesanan opsional (misal: Gas 1, Beras 2)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
           <button id="btnProsesAI" onclick="jalankanScanAI()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-black text-white font-bold text-sm flex items-center justify-center gap-2">
-            <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> Proses Scan AI (1 Kredit)
+            <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> Proses Scan
           </button>
         </div>
       </div>
@@ -481,7 +490,12 @@ async function api(action, payload = {}) {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  if (localStorage.getItem('kdkmp_token')) muatApp();
+  if (localStorage.getItem('kdkmp_token')) {
+    document.getElementById('screenLoading').classList.remove('hidden');
+    muatApp();
+  } else {
+    document.getElementById('screenAuth').classList.remove('hidden');
+  }
 });
 
 function switchAuth(mode) {
@@ -541,6 +555,7 @@ async function muatApp() {
     const data = await api('getInitialData');
     STATE.user = data.user;
 
+    document.getElementById('screenLoading').classList.add('hidden');
     document.getElementById('screenAuth').classList.add('hidden');
     if (data.pendingApproval) {
       document.getElementById('screenApp').classList.add('hidden');
@@ -593,10 +608,13 @@ async function muatApp() {
       bukaTab('dash');
     }
   } catch (err) {
+    document.getElementById('screenLoading').classList.add('hidden');
     if (/AUTH_REQUIRED|illegal|openById|Database KDKMP/i.test(err.message)) {
       localStorage.removeItem('kdkmp_token');
-      location.reload();
+      document.getElementById('screenApp').classList.add('hidden');
+      document.getElementById('screenAuth').classList.remove('hidden');
     } else {
+      if (!STATE.user) document.getElementById('screenAuth').classList.remove('hidden');
       SwalModern.fire('Error', err.message, 'error');
     }
   }
@@ -701,7 +719,7 @@ function bukaModalTopUp() {
   });
 }
 
-// ==================== PREVIEW FOTO KTP / KK AMAN ====================
+// ==================== PREVIEW & DOWNLOAD FOTO KTP / KK ====================
 
 async function lihatFotoAman(urlOrId, judul) {
   if (!urlOrId) return SwalModern.fire('Info', 'Foto belum tersedia.', 'info');
@@ -724,6 +742,7 @@ async function lihatFotoAman(urlOrId, judul) {
     SwalModern.fire('Gagal Membuka Foto', err.message, 'error');
   }
 }
+
 // ==================== DASHBOARD ====================
 
 function renderDashboard() {
@@ -909,7 +928,7 @@ function resetFormKasir() {
   hitungTotalKasir();
 }
 
-// ==================== WARGA (DENGAN KAMERA & GALERI KTP/KK) ====================
+// ==================== WARGA (KAMERA & GALERI KTP/KK) ====================
 
 function previewFotoWarga(input, jenis) {
   const file = input.files && input.files[0];
